@@ -57,3 +57,11 @@ def test_no_playbook_condition():
         s["playbook_step_id"] = None
     out["proposed_action"]["playbook_step_id"] = None
     assert check(out, ALERT, []) == []
+
+
+def test_no_playbook_condition_flags_cited_action_step():
+    out = copy.deepcopy(GOOD)
+    for s in out["steps"]:
+        s["playbook_step_id"] = None
+    out["proposed_action"]["playbook_step_id"] = "T9999-1"
+    assert any("T9999-1" in p for p in check(out, ALERT, []))

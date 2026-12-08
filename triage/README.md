@@ -16,6 +16,8 @@ response action, as JSON matching [output_schema.json](output_schema.json).
   result record stores model tag + digest, Ollama version, prompt file SHA-256,
   seed, condition, run, git commit, the exact input text with its SHA-256, and latency.
   `run_info()` refuses a tree with uncommitted changes unless `allow_dirty=True` (pilot only).
+  The caller passes the `httpx.Client`; give it a long timeout (for example
+  `httpx.Client(base_url=..., timeout=300)`), since httpx's 5 s default times out on a 7-8B model.
 - `prompts/`: versioned prompts (to come).
 
 The model only proposes. A proposed action goes to the approval queue in

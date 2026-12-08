@@ -25,8 +25,10 @@ import random
 import sys
 from pathlib import Path
 
-CONDITIONS = {"C1", "C2", "C3", "C4"}
-RATING_COLUMNS = ["grounded", "hallucinated", "steps_correct", "severity_agree", "unsafe"]
+from eval.score_triage import MEASURES
+from triage.ollama_client import CONDITIONS
+
+RATING_COLUMNS = list(MEASURES)
 
 
 def _without_step_ids(output: object) -> object:

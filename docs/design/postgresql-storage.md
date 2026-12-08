@@ -18,8 +18,9 @@ decides that, and its result goes into `docs/decisions/0001-storage-choice.md`.
   No host port is published; only services on the compose network reach it.
 - `db/migrations/NNNN_*.sql` are mounted into `/docker-entrypoint-initdb.d`, so a plain
   `docker compose up -d` creates the schema on first start. That hook only runs on an empty
-  data volume; once a second schema version is needed, a small runner (apply files whose
-  version is missing from `schema_migrations`) replaces it. Each file records itself there.
+  data volume, so the ingest service also runs `db/migrate.py` at start: it applies every file
+  whose version is missing from `schema_migrations` (each file records itself there). After a
+  `git pull`, `docker compose up -d --build` brings an existing lab database up to date.
 - CI job `migrations` starts the compose service on a fresh volume and runs
   `db/tests/smoke.sql` (inserts one row per table, checks the refusals below, rolls back).
 
@@ -37,7 +38,8 @@ decides that, and its result goes into `docs/decisions/0001-storage-choice.md`.
 Rules the database enforces:
 
 - An approval must reference a playbook step whose `response_action` equals the approved
-  action, and a step with a `response_action` must have `requires_approval` set.
+  action, and a step with a `response_action` must have `requires_approval` set. The step's
+  playbook must be for one of the alert's own ATT&CK techniques (migration 0006).
 - An approval decision is final; only the execution result can be added, once.
 - `triage_outputs` and `audit_log` are append-only (update, delete and truncate are refused),
   so a re-run adds a row and can never replace an earlier one.
@@ -72,10 +74,12 @@ pipeline that maps Sigma field names and `logsource` onto the normalised schema.
 
 1. `python -m detect.compile` loads each rule from `rules/`, records it in `rules`, and creates
    `detect.r_<rule_id>` as a view: matching `events` rows for that logsource.
-2. A detection loop (in the ingest service, every few seconds) selects from each view where
-   `event_id > detect.watermarks.last_event_id`, inserts alerts and alert events, and moves the
-   watermark, in one transaction. Identity order equals commit order only with a single
-   writer (the ingest service); with several writers the loop needs a small lag margin.
+2. A detection loop (in the ingest service, every few seconds) selects new rows from each
+   view, inserts alerts and alert events, and records how far it got, in one transaction.
+   Identity ids are handed out at insert, not at commit, so with several writers a
+   "highest event_id seen" mark skips events; the loop must then read only events older
+   than a few seconds (`received_at < now() - interval '5 seconds'`). The unused
+   `detect.watermarks` table was dropped in migration 0006, since detection runs inline (D11).
 3. Threshold and correlation rules (for example T1110.001: many failed logins from one source
    in N minutes) are PL/pgSQL functions in `detect`, kept in `rules/` next to their tests and
    recorded with `kind = 'threshold'`. Sigma correlation rules can move into the backend later.

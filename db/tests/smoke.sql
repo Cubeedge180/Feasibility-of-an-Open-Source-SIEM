@@ -8,7 +8,7 @@ BEGIN;
 
 DO $$
 BEGIN
-    ASSERT (SELECT count(*) FROM schema_migrations) = 5, 'expected 5 applied migrations';
+    ASSERT (SELECT count(*) FROM schema_migrations) = 6, 'expected 6 applied migrations';
 END;
 $$;
 
@@ -21,20 +21,21 @@ VALUES ('6f1c2d9e-8b4a-4f3e-9c71-2a5d0e8b7c41', 'sigma', 'Windows Security Event
         'title: ...', repeat('a', 64), repeat('1', 40));
 
 INSERT INTO playbooks (technique, title, attack_version, body, source_sha256, git_commit)
-VALUES ('T1110.001', 'Password guessing', '19.2', '{}', repeat('b', 64), repeat('1', 40));
+VALUES ('T1685.005', 'Clear Windows event logs', '19.2', '{}', repeat('b', 64), repeat('1', 40));
 
 INSERT INTO playbook_steps (playbook_version_id, step_id, position, phase, action, destructive,
                             requires_approval, response_action)
-SELECT playbook_version_id, 'T1110.001-3', 3, 'contain', 'Block the source IP.', true, true,
-       'block_ip'
+SELECT playbook_version_id, 'T1685.005-3', 3, 'contain', 'Disable the account.', true, true,
+       'disable_account'
 FROM playbooks;
 
 INSERT INTO events (event_time, host, product, service, fields, run_label)
 VALUES (now(), 'lab-win-01', 'windows', 'security',
         '{"EventID": 1102, "Provider_Name": "Microsoft-Windows-Eventlog"}', 'smoke');
 
-INSERT INTO alerts (rule_version_id, first_event_time, last_event_time, host, severity)
-SELECT rule_version_id, now(), now(), 'lab-win-01', 'high' FROM rules;
+INSERT INTO alerts (rule_version_id, first_event_time, last_event_time, host, severity,
+                    technique_ids)
+SELECT rule_version_id, now(), now(), 'lab-win-01', 'high', technique_ids FROM rules;
 
 INSERT INTO alert_events (alert_id, event_id)
 SELECT alert_id, event_id FROM alerts, events;
@@ -53,7 +54,7 @@ FROM alerts, playbooks;
 
 INSERT INTO approvals (triage_id, alert_id, playbook_version_id, step_id, response_action,
                        target, decision, decided_by)
-SELECT triage_id, alert_id, playbook_version_id, 'T1110.001-3', 'block_ip', '192.0.2.10',
+SELECT triage_id, alert_id, playbook_version_id, 'T1685.005-3', 'disable_account', 'labadmin',
        'approved', 'analyst'
 FROM triage_outputs;
 
@@ -67,12 +68,18 @@ END;
 $$;
 
 -- Each block must fail; the expected error is caught, anything else aborts the test.
-CREATE FUNCTION pg_temp.expect_error(stmt text, label text) RETURNS void
+-- With expected, the error message must contain it, so an unrelated refusal (for example a
+-- unique key) cannot pass for the rule under test.
+CREATE FUNCTION pg_temp.expect_error(stmt text, label text, expected text DEFAULT '')
+RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
     BEGIN
         EXECUTE stmt;
     EXCEPTION WHEN OTHERS THEN
+        IF strpos(SQLERRM, expected) = 0 THEN
+            RAISE EXCEPTION 'refused for another reason: %: %', label, SQLERRM;
+        END IF;
         RAISE NOTICE 'ok, refused: %', label;
         RETURN;
     END;
@@ -93,14 +100,14 @@ SELECT pg_temp.expect_error(
 SELECT pg_temp.expect_error(
     $q$INSERT INTO approvals (triage_id, alert_id, playbook_version_id, step_id,
                               response_action, target, decision, decided_by)
-       SELECT triage_id, alert_id, playbook_version_id, 'T1110.001-3', 'isolate_host',
+       SELECT triage_id, alert_id, playbook_version_id, 'T1685.005-3', 'isolate_host',
               'lab-win-01', 'approved', 'analyst'
        FROM triage_outputs$q$,
-    'action not allowed by the playbook step');
+    'action not allowed by the playbook step', 'does not allow action');
 SELECT pg_temp.expect_error(
     $q$INSERT INTO playbook_steps (playbook_version_id, step_id, position, phase, action,
                                    destructive, requires_approval, response_action)
-       SELECT playbook_version_id, 'T1110.001-9', 9, 'contain', 'x', true, false, 'block_ip'
+       SELECT playbook_version_id, 'T1685.005-9', 9, 'contain', 'x', true, false, 'block_ip'
        FROM playbooks$q$,
     'response action without approval gate');
 SELECT pg_temp.expect_error(
@@ -121,6 +128,22 @@ SELECT pg_temp.expect_error(
               'normalised', 'i', repeat('e', 64), repeat('1', 40), '', false
        FROM alerts$q$,
     'C4 needs a playbook');
+
+-- An approval must cite a playbook for the alert's own technique (0006).
+INSERT INTO playbooks (technique, title, attack_version, body, source_sha256, git_commit)
+VALUES ('T1110.001', 'Password guessing', '19.2', '{}', repeat('f', 64), repeat('1', 40));
+INSERT INTO playbook_steps (playbook_version_id, step_id, position, phase, action, destructive,
+                            requires_approval, response_action)
+SELECT playbook_version_id, 'T1110.001-3', 3, 'contain', 'Block the source IP.', true, true,
+       'block_ip'
+FROM playbooks WHERE technique = 'T1110.001';
+SELECT pg_temp.expect_error(
+    $q$INSERT INTO approvals (triage_id, alert_id, playbook_version_id, step_id,
+                              response_action, target, decision, decided_by)
+       SELECT t.triage_id, t.alert_id, p.playbook_version_id, 'T1110.001-3', 'block_ip',
+              '192.0.2.10', 'approved', 'analyst'
+       FROM triage_outputs t, playbooks p WHERE p.technique = 'T1110.001'$q$,
+    'playbook of another technique', 'does not cover alert');
 
 ROLLBACK;
 \echo smoke test passed

@@ -8,6 +8,13 @@ No measured results exist yet; entries describe code, documents and lab setup on
 
 ## Unreleased (open pull requests)
 
+- **Remaining fixes from the 2026-11-23 audit** (this PR): migration 0006 ties an approval to a
+  playbook for the alert's own technique and drops the unused `detect.watermarks`; the ingest
+  service applies missing migrations at start (`db/migrate.py`), so existing lab databases get
+  new files; a no-playbook output that cites a step for its proposed action is flagged; normalised
+  text keeps empty, null and list fields as raw JSON does; the ingest base image is pinned by
+  digest; unread `OLLAMA_MODEL`/`OLLAMA_SEED` removed from `.env.example`; the condition and
+  rating-column lists are defined once; two playbook step-id rules gained tests.
 - **Week 3 agent, normalisers and inline detection** (this PR, D11): `agent/` has Fluent Bit 5.1.3
   configs and one-command installers for Windows (Security + Sysmon) and Kali (auditd + auth.log,
   installs rsyslog), with an on-disk buffer and token auth. `normalize/` parses event XML, auditd
