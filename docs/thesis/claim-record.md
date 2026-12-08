@@ -36,7 +36,7 @@ prototype detects better than Wazuh outside the held-out technique set.
 - The author wrote the rules, playbooks and reference labels.
 - About 80 alerts, one 7-8B model, one second rater on 20% of outputs.
 - Wazuh tuning is limited to one hour.
-- Thresholds are the author's, approved by the supervisor (to be recorded).
+- Thresholds are the author's; the supervisor delegated the decision (D13).
 
 ## What would reopen the claim
 
