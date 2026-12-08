@@ -6,4 +6,4 @@ logging. Lab only, never external targets.
 How to build it: [docs/lab-build-guide.md](../docs/lab-build-guide.md).
 Week-by-week plan to the April freeze: [docs/lab-phase-plan.md](../docs/lab-phase-plan.md).
 
-Not implemented yet.
+Wazuh baseline setup (W4): [wazuh/README.md](wazuh/README.md).
