@@ -14,6 +14,7 @@ from typing import Annotated, Any
 import psycopg
 from fastapi import Body, FastAPI, Header, HTTPException
 
+from db.migrate import migrate
 from detect.lint import rule_files
 from ingest.store import DeployedRule, register_rules, store_batch
 
@@ -58,6 +59,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     if len(state.token) < 16:
         raise RuntimeError("INGEST_TOKEN must be set to a random value of 16+ characters")
     state.database_url = os.environ["DATABASE_URL"]
+    with psycopg.connect(state.database_url, autocommit=True) as conn:
+        migrate(conn)
     with state.lock:
         state.rules = register_rules(state.connection(), rule_files(), REPO, git_commit(REPO))
     yield

@@ -34,3 +34,17 @@ def test_destructive_step_without_approval_is_rejected():
     step = next(s for s in playbook["steps"] if s["destructive"])
     step["requires_approval"] = False
     assert any("requires_approval" in p for p in problems(playbook, FILES[0].name))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda steps: steps[1].update(id=steps[0]["id"]), "unique"),
+        (lambda steps: steps[0].update(id="T0000-1"), "must start with"),
+    ],
+    ids=["duplicate-id", "wrong-prefix"],
+)
+def test_step_id_rules(change, message):
+    playbook = load(FILES[0])
+    change(playbook["steps"])
+    assert any(message in p for p in problems(playbook, FILES[0].name))

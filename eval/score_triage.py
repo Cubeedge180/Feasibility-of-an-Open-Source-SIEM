@@ -35,6 +35,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata, wilcoxon
 
+from triage.ollama_client import CONDITIONS
+
 MEASURES = {
     "grounded": "fraction",
     "hallucinated": "binary",
@@ -88,7 +90,7 @@ def load(key_path: Path, ratings_path: Path) -> dict[str, dict[str, dict[str, fl
         )
 
     for alert_id, cells in data.items():
-        missing = {"C1", "C2", "C3", "C4"} - set(cells)
+        missing = CONDITIONS - set(cells)
         if missing:
             raise ValueError(f"{alert_id} has no rating for {sorted(missing)}")
     return dict(data)

@@ -18,6 +18,7 @@ Alert shape:
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -90,6 +91,13 @@ def _present(value: Any) -> bool:
     return value is not None and value != ""
 
 
+def _show(value: Any) -> str:
+    """Value as the raw JSON states it, so C3/C4 keep empty, null and list fields."""
+    if value == "":
+        return "(empty)"
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
 def normalise(alert: Alert) -> str:
     rule = alert["rule"]
     event = alert["event"]
@@ -111,13 +119,15 @@ def normalise(alert: Alert) -> str:
             lines.append(f"{label}: {NONE}.")
         else:
             used.add(key)
-            lines.append(f"{label} [{key}]: {get_field(event, key)}.")
+            lines.append(f"{label} [{key}]: {_show(get_field(event, key))}.")
 
     lines.append(_user_line(event, used))
 
-    other = {k: v for k, v in sorted(flat.items()) if k not in used and _present(v)}
+    other = {k: v for k, v in sorted(flat.items()) if k not in used}
     if other:
-        lines.append("Other fields: " + "; ".join(f"[{k}] {v}" for k, v in other.items()) + ".")
+        lines.append(
+            "Other fields: " + "; ".join(f"[{k}] {_show(v)}" for k, v in other.items()) + "."
+        )
     return "\n".join(lines)
 
 

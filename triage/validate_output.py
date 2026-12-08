@@ -58,9 +58,12 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
         cited.add(step_id)
 
     action = output["proposed_action"]
-    if action is not None and playbooks:
+    if action is not None:
         step_id = action["playbook_step_id"]
-        if step_id not in known:
+        if not playbooks:
+            if step_id is not None:
+                problems.append(f"proposed action cites step {step_id!r} but no playbook was given")
+        elif step_id not in known:
             problems.append(f"proposed action cites unknown step {step_id!r}")
         elif step_id not in cited:
             problems.append(f"proposed action step {step_id!r} is not among the output's steps")

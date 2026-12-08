@@ -49,3 +49,9 @@ def test_nested_ecs_fields():
     assert "Host [host.name]: srv1." in text
     assert "User [user.name]: bob." in text
     assert "Other fields: [x] 1." in text
+
+
+def test_empty_and_list_fields_keep_the_raw_facts():
+    alert = dict(ALERT, event={"Keywords": "", "Tags": ["a", "b"], "Gone": None})
+    text = normalise(alert)
+    assert '[Gone] null; [Keywords] (empty); [Tags] ["a", "b"].' in text
