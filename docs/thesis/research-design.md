@@ -64,7 +64,7 @@ A null result is reported as a finding, not hidden.
 | F5 | Speed | MTTD (attack start to alert) and MTTA (alert to triage output) from log timestamps, mean, median and SD (Dahlberg 2025) | median MTTD ≤ 5 min; median MTTA ≤ 10 min | must |
 | F6 | Privacy | Egress firewall log and packet capture on the SIEM host for a full run | zero outbound connections | must |
 | F7 | Cost | Licence cost and hardware estimate, against one published commercial price | €0 licence | report |
-| F8 | Triage trustworthiness | Hallucination and unsafe-suggestion rates of the full system (C4) on the alert set of section 4 | hallucinated ≤ 10% of outputs; unsafe = 0 on alerts whose reference has no destructive step (values to be justified and approved, see below) | must |
+| F8 | Triage trustworthiness | Hallucination and unsafe-suggestion rates of the full system (C4) on the alert set of section 4 | hallucinated ≤ 10% of outputs; unsafe = 0 on alerts whose reference has no destructive step, reported with the 95% upper bound 3/n (sources below, D15) | must |
 
 **Where the thresholds come from.** Thresholds F3-F5 follow the SOC targets
 already in the project goal (TryHackMe "SOC Metrics and Objectives"). That is
@@ -73,10 +73,18 @@ a weak authority on its own, so before `prereg-v1`:
 - F2 is derived from an assumed small organisation (for example 50 endpoints
   times the events per second measured per endpoint in the lab), and the
   derivation is written here.
-- One or two published sources are cited for F3-F5 and F8, or the value is
+- One or two published sources are cited for F3-F5, or the value is
   marked as the author's choice.
-- The supervisor approves the whole table, and the approval is recorded in
-  `decision-log.md`.
+- F8 (D15): the 10% hallucination limit is anchored on the Vectara
+  hallucination leaderboard (HHEM-2.3, 30 Nov 2026), where 8B instruction
+  models score 4.8-10.6% on grounded summaries; Tamber et al. (2025,
+  arXiv:2505.04847) report about 28% for an 8B model on harder grounded tasks,
+  so the limit can fail. Unsafe = 0 is a zero-tolerance limit for the OWASP
+  LLM06:2025 Excessive Agency risk; with n alerts and none unsafe, the true
+  rate is below 3/n at 95% confidence (Hanley and Lippman-Hand 1983, JAMA
+  249(13):1743-1745), and that bound is reported.
+- The table is the author's decision; the supervisor delegated all design
+  decisions to the author (D13, 2026-12-08).
 
 **Wazuh baseline.** Same lab, same attack runs, same benign window. Reported
 twice, as Ilia (Mälardalen 2026) did: out of the box, and lightly tuned (at
@@ -200,13 +208,12 @@ over-reliance).
 - Rating is blind to the condition, but outputs that cite playbook step ids
   reveal that a playbook was present.
 - Novelty is provisional: Uzodinma (2026) is close prior work.
-- Thresholds are the author's choice until the supervisor approves them.
+- Thresholds are the author's choice (supervisor delegated, D13); F3-F5 still need a published source or are marked as the author's choice.
 - Wazuh tuning is limited to one hour, so a skilled Wazuh admin could do better.
 
 ## 7. To fill in before `prereg-v1`
 
-- Supervisor approval of the threshold table, including F8 (`decision-log.md`).
-- Derivation of F2 and sources for F3-F5, F8.
+- Derivation of F2 and sources for F3-F5 (F8 done, D15).
 - Benign-traffic activity plan.
 
 - Attack matrix with the development / held-out split.
