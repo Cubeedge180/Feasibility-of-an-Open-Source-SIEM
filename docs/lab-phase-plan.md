@@ -26,7 +26,7 @@ not run attacks or change VMs unless Lucian asks for that step.
 | Ollama | Native install planned on the Mac; no 7-8B model chosen | |
 
 Changes to the guide, logged in `decision-log.md` as D8 (P1), D9 (P2) and
-D10 (P3), approved by Lucian, supervisor pending:
+D10 (P3), decided by Lucian (supervisor delegated, D13, 2026-12-08):
 
 - **P1. Server = Docker Desktop on the Mac, both SIEM stacks, one at a time**
   (Lucian, 2026-11-04: speed variation is not that important). A dedicated
@@ -196,15 +196,15 @@ or replaced; benign plan tested.
 | W17 (Feb 22-28) | **Fallback check** (research design section 8): if behind, apply fallbacks in order | Status note: alert count vs target 80 |
 | W18 (Mar 1-7) | Reference labels for all ~80 alerts, written from MITRE / vendor sources, not the playbooks | Commit labels before any rating; pick ~10 wrong-playbook control alerts |
 | W19 (Mar 8-14) | Wazuh: max 1 h documented tuning, snapshot/export `wazuh-tuned` | `lab/wazuh/tuning/` with the exact changes |
-| W20 (Mar 15-21) | Second rater found and briefed | F2 derivation text, sources for F3-F5 and F8 (only sources actually opened) |
+| W20 (Mar 15-21) | Second rater found and briefed | F2 derivation text, sources for F3-F5 (only sources actually opened; F8 done in D15) |
 | W21 (Mar 22-28) | F1 rehearsal: one timed install of each system from `clean-os` | Final benign activity plan; F6 capture procedure (`tcpdump` commands) |
-| W22 (Mar 29 - Apr 4) | Review research-design section 7 is complete; supervisor sign-off requested | Prompt version hash, model digest, versions table (guide section 9) filled |
+| W22 (Mar 29 - Apr 4) | Review research-design section 7 is complete | Prompt version hash, model digest, versions table (guide section 9) filled |
 
 ### April: freeze and final runs
 
 | Week | Step |
 |---|---|
-| W23 (Apr 5-11) | Freeze: rules tag (`rules-frozen`) and `prereg-v1` on research-design.md. Only after Lucian says the supervisor items are in place, or records that they are not. |
+| W23 (Apr 5-11) | Freeze: rules tag (`rules-frozen`) and `prereg-v1` on research-design.md. Only after research-design section 7 is complete, or Lucian records what is missing. |
 | W24 (Apr 12-18) | Prototype pass: F1 (3 timed installs), held-out + dev attack matrix from `ready`, F2 sampling, F6 run with internet reachable and a capture of the SIEM containers' network. |
 | W25 (Apr 19-25) | Wazuh pass from the same `ready` snapshot: default, then tuned. 24 h benign run per SIEM (F4). |
 | W26 (Apr 26 - May 2) | 2x2 run on the 80-alert set, blind rating, second rater on 20%, scoring incl. clustered bootstrap (in `eval/score_triage.py` since 2026-11-23). |
