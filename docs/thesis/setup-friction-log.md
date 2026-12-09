@@ -84,12 +84,22 @@ own words, the exact error message if there was one, and the date.
 | R.1 | 11-23 | Ponytail audit of the whole repo found 16 issues (evidence checks, migrations, pinning). | Code grew fast across weeks 1-3. | 5 evidence fixes in PR #11, the rest in PR #15 (merged 12-08). | n/r | Limitations (threats to validity, fixed before runs) | Confirmed |
 | R.2 | 12-10 | Stale local branches on the Mac after the `claude/` remote branches were deleted. | Deleting remote branches does not delete local ones. | `git fetch --prune` and delete the local branches. | n/r | none (repo housekeeping) | Reconstructed |
 
-## Week 4 (planned Nov 23-29, run from Dec 9): Wazuh baseline (open)
+## Week 4 (planned Nov 23-29, run Dec 9): Wazuh baseline, result GO
 
-To be filled by the Wazuh run. Two problems are already known from writing
-`lab/wazuh/README.md`; add whether they actually bit, and everything else met.
+Run 2026-12-09, 22:42-23:16 UTC (about 35 min end to end, server and both
+agents). Go/no-go: **GO**, the first raw Sysmon event from `win` reached
+`archives.json` at 23:09:33 UTC. Times below come from the project thread.
 
 | # | Date | Symptom | Cause | Fix | Time lost | Criterion | Status |
 |---|------|---------|-------|-----|-----------|-----------|--------|
-| 4.1 | | Wazuh Windows agent 4.14.11 has no Arm64 MSI. | Vendor ships x86/x64 only. | Install the x64 MSI; it runs under emulation. Go/no-go: a raw Sysmon event reaches `archives.json`. | | F1 Wazuh, Limitations | Known in advance, not yet hit |
-| 4.2 | | `vm.max_map_count` inside Docker Desktop resets to the default after a Docker Desktop restart; the Wazuh indexer needs 262144. | Docker Desktop's VM is rebuilt on restart and keeps no sysctl; Wazuh docs do not cover Docker Desktop. | Set it again with a privileged `alpine` container after every restart (guide section 2). | | F1 Wazuh | Known in advance, not yet hit |
+| 4.1 | 12-09 | Wazuh Windows agent 4.14.11 has no Arm64 MSI. | Vendor ships x86/x64 only. | Installed the x64 MSI; it runs under emulation, enrols, and ships Sysmon (IDs 1 and 11 seen in `archives.json`) and Security 4625 (alert 60122). | 0 | F1 Wazuh, Limitations | Confirmed (hit, works) |
+| 4.2 | 12-09 | `vm.max_map_count` must be 262144 for the indexer and resets with Docker Desktop. | Docker Desktop's VM keeps no sysctl. | Set with a privileged `alpine` container before `docker compose up`; indexer came up green. Not observed failing, because it was set first. | 0 | F1 Wazuh | Confirmed (prevented) |
+| 4.3 | 12-09 | Kali agent installed but would not start: `wazuh-control start` exit 1, `ERROR: (1226): Error reading XML file 'etc/ossec.conf'`. | The guide's `<MAC_LAB_IP>` placeholder was pasted literally into `WAZUH_MANAGER`; the `<` `>` broke the XML. Same class of problem as 3.4. | Replaced the address in `ossec.conf`, restarted; agent Active. Guide now derives the Mac address from the VM's default gateway. | ~3 min | F1 Wazuh (docs quality) | Confirmed |
+| 4.4 | 12-09 | Right after start the Kali agent logged `Target 'agent' message queue is full (1024). Log lines may be lost.`; the manager raised alert 203 (level 9) "Agent event queue is full. Events may be lost", then 205 back to normal. | Burst from the busy `audit.log` (205 auditd rules) at agent start, default queue size. | Not fixed; stock `wazuh-default` kept. Watch for it in the 24 h benign run and the F2 load test. | 0 | F2, F4 (possible event loss in Wazuh), Limitations | Confirmed (open) |
+| 4.5 | 12-09 | Turning archives on as the guide said (edit `config/wazuh_cluster/wazuh_manager.conf`, `docker compose restart wazuh.manager`) changed nothing: live `ossec.conf` still had `logall_json` no. | wazuh-docker copies the mounted config into the `/var/ossec/etc` volume only on first start. | Edited `/var/ossec/etc/ossec.conf` inside the container and ran `wazuh-control restart`; guide section 7 corrected. | ~2 min | F1 Wazuh (config changes after install) | Confirmed |
+| 4.6 | 12-09 | Pinning the agent on Kali: `apt-get update` failed with `Could not open lock file ... Permission denied`. | Run from a user shell; `sudo` only covered the `sed` before `&&`. | `sudo apt-get update`. | ~1 min | none (operator slip) | Confirmed |
+
+Not a problem, recorded for honesty: the first wrong-password `sudo` test on
+Kali looked like it made no alert, because Claude checked the manager before the
+attempt was logged. The alerts were there (5401, 5503, 5557); the retest with
+three wrong passwords gave 5404 (level 10).

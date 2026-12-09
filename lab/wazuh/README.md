@@ -107,9 +107,11 @@ In a root shell on Kali (`sudo -i`), from the official APT steps [W2]:
 ```sh
 apt-get install -y gnupg apt-transport-https curl
 curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import && chmod 644 /usr/share/keyrings/wazuh.gpg
-echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" | tee -a /etc/apt/sources.list.d/wazuh.list
+echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" | tee /etc/apt/sources.list.d/wazuh.list
 apt-get update
-WAZUH_MANAGER="<MAC_LAB_IP>" WAZUH_AGENT_NAME="lin" apt-get install -y wazuh-agent=4.14.11-1
+# The Mac is the VM's default gateway on the UTM shared network
+MAC=$(ip route | awk '/default/{print $3; exit}'); echo "$MAC"
+WAZUH_MANAGER="$MAC" WAZUH_AGENT_NAME="lin" apt-get install -y wazuh-agent=4.14.11-1
 systemctl daemon-reload
 systemctl enable --now wazuh-agent
 
@@ -118,12 +120,20 @@ sed -i "s/^deb /#deb /" /etc/apt/sources.list.d/wazuh.list
 apt-get update
 ```
 
+Do not paste a literal `<MAC_LAB_IP>` into the install line: the `<` `>` end up
+in `ossec.conf`, break the XML (`ERROR: (1226): Error reading XML file`) and the
+agent will not start. If that happened, replace the address in
+`/var/ossec/etc/ossec.conf` and `systemctl restart wazuh-agent`.
+
 Make sure the agent reads the same logs the prototype reads (auditd and
 auth.log):
 
 ```sh
-grep -B1 -A2 'audit.log\|auth.log' /var/ossec/etc/ossec.conf
+grep -B1 -A2 'audit.log\|auth.log\|journald' /var/ossec/etc/ossec.conf
 ```
+
+The 4.14.11 default already has `audit.log` and `journald` (sudo and PAM
+failures arrive through the journal), so on the W4 run nothing was added on lin.
 
 If `/var/log/audit/audit.log` is missing, add this inside `<ossec_config>` and
 `systemctl restart wazuh-agent`:
@@ -147,13 +157,22 @@ this is exactly what the go/no-go tests.
 Admin PowerShell [W4]:
 
 ```powershell
+# The Mac is the VM's default gateway on the UTM shared network
+$mgr = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Select-Object -First 1).NextHop; $mgr
 Invoke-WebRequest -Uri https://packages.wazuh.com/4.x/windows/wazuh-agent-4.14.11-1.msi -OutFile $env:TEMP\wazuh-agent.msi
-Start-Process msiexec.exe -Wait -ArgumentList '/i', "$env:TEMP\wazuh-agent.msi", '/q', 'WAZUH_MANAGER=<MAC_LAB_IP>', 'WAZUH_AGENT_NAME=win'
+Start-Process msiexec.exe -Wait -ArgumentList '/i', "$env:TEMP\wazuh-agent.msi", '/q', "WAZUH_MANAGER=$mgr", 'WAZUH_AGENT_NAME=win'
 ```
 
-Before starting it, add the Sysmon channel. Open
-`C:\Program Files (x86)\ossec-agent\ossec.conf` in Notepad as admin and add,
-inside `<ossec_config>` [W6]:
+Before starting it, add the Sysmon channel [W6]. Either paste this (it inserts
+the block before the last `</ossec_config>`):
+
+```powershell
+$c = 'C:\Program Files (x86)\ossec-agent\ossec.conf'; $t = Get-Content $c -Raw
+$t = $t.Insert($t.LastIndexOf('</ossec_config>'), "  <localfile>`r`n    <location>Microsoft-Windows-Sysmon/Operational</location>`r`n    <log_format>eventchannel</log_format>`r`n  </localfile>`r`n")
+Set-Content $c $t -Encoding ASCII
+```
+
+or open that file in Notepad as admin and add, inside `<ossec_config>`:
 
 ```xml
 <localfile>
@@ -198,9 +217,15 @@ Threat Hunting.
 **Sysmon is the real go/no-go.** Many default Sysmon rules are level 0 and make
 no alert, so check the raw events instead:
 
-1. In `config/wazuh_cluster/wazuh_manager.conf` set `<logall_json>yes</logall_json>`
-   and `docker compose restart wazuh.manager`. Confirm:
-   `docker compose exec wazuh.manager grep logall_json /var/ossec/etc/ossec.conf`.
+1. Turn archives on in the live config. Editing
+   `config/wazuh_cluster/wazuh_manager.conf` and `docker compose restart` does
+   **not** work: that file is only copied into the `/var/ossec/etc` volume on
+   first start (seen on the W4 run). Instead:
+
+   ```sh
+   docker compose exec wazuh.manager sh -c "sed -i 's|<logall_json>no|<logall_json>yes|' /var/ossec/etc/ossec.conf && /var/ossec/bin/wazuh-control restart"
+   docker compose exec wazuh.manager grep logall_json /var/ossec/etc/ossec.conf
+   ```
 2. On Windows, start any program (Notepad), which makes Sysmon event 1.
 3. On the Mac:
 
@@ -209,7 +234,8 @@ no alert, so check the raw events instead:
    ```
 
    One line printed = **GO**.
-4. Set `logall_json` back to `no`, restart the manager, and confirm it again.
+4. Set `logall_json` back to `no` the same way (`yes|` to `no|` in the `sed`),
+   and confirm it again.
    Archives on is not the default state.
 
 ## 8. Record the `wazuh-default` state
