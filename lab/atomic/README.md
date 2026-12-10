@@ -16,8 +16,13 @@ Windows (PowerShell as Administrator):
 Set-ExecutionPolicy -Scope Process Bypass
 Install-Module -Name invoke-atomicredteam -RequiredVersion 2.1.0 -Scope CurrentUser -Force
 Import-Module invoke-atomicredteam
-IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
-Install-AtomicsFolder -Branch <atomics-sha> -NoPayloads -Force
+$sha = '<atomics-sha>'
+Add-MpPreference -ExclusionPath C:\AtomicRedTeam
+New-Item -ItemType Directory -Force C:\AtomicRedTeam | Out-Null
+IWR "https://github.com/redcanaryco/atomic-red-team/archive/$sha.zip" -OutFile C:\AtomicRedTeam\art.zip -UseBasicParsing
+Expand-Archive C:\AtomicRedTeam\art.zip C:\AtomicRedTeam\tmp -Force
+Move-Item "C:\AtomicRedTeam\tmp\atomic-red-team-$sha\atomics" C:\AtomicRedTeam\atomics
+Remove-Item -Recurse -Force C:\AtomicRedTeam\tmp, C:\AtomicRedTeam\art.zip
 Invoke-AtomicTest T1685.005 -TestGuids b13e9306-3351-4b4b-a6e8-477358b0b498 -ShowDetailsBrief
 ```
 
@@ -33,8 +38,10 @@ Invoke-AtomicTest T1082 -ShowDetailsBrief
 
 Each last line must list tests, not an error. If `-RequiredVersion 2.1.0` is not found,
 run without it and write the version `Get-Module invoke-atomicredteam` shows into section 4.
-`-NoPayloads` skips the `bin/` and `src/` folders that Defender quarantines. W6 adds them
-once Defender is off (lab-phase-plan W6).
+On Windows, Defender (AMSI) blocks Atomic's `install-atomicsfolder.ps1` as malicious
+(friction log 5.2), so the atomics zip is downloaded directly into `C:\AtomicRedTeam`, which
+gets a Defender exclusion; Defender stays on elsewhere until W6. On Kali,
+`-NoPayloads` skips the `bin/` and `src/` folders; W6 adds them (lab-phase-plan W6).
 
 Get the wrapper and the checkpoint list (replace `<branch>` with `main` once merged):
 
