@@ -147,5 +147,5 @@ the thesis, not something to fix in the matcher.
 |---|---|
 | PowerShell on Kali | 7.6.3 (linux-arm64 archive) |
 | Invoke-AtomicRedTeam module | 2.1.0 (PSGallery, both VMs) |
-| atomic-red-team commit | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6`, installed 2026-12-10 (Kali; Windows to match) |
+| atomic-red-team commit | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6`, installed 2026-12-10 on both VMs |
 | ATT&CK map | `eval/attack_v19_map.csv` from ATT&CK 19.2 (`python -m eval.build_attack_map`) |
