@@ -143,7 +143,8 @@ Status 2026-12-10: design fixed in ADR 0001 (D16); wrapper, matcher and steps in
 `lab/atomic/README.md`. Checkpoint W5: Atomic T1685.005 test 2 (log clear) on win matched
 in the prototype pass and the Wazuh pass.
 Prototype half met 2026-12-10: `w5-checkpoint-proto-2` matched 1/1, MTTD 22.8 s (first run
-`w5-checkpoint-proto` kept as failed: stack down, friction 5.8-5.9). Wazuh pass open.
+`w5-checkpoint-proto` kept as failed: stack down, friction 5.8-5.9). Wazuh pass `w5-checkpoint-wazuh-2` 2026-12-10: Wazuh alerted after 1.8 s (63103) but tags T1070, so the strict
+matcher gives 0/1 (friction 5.12, decision pending).
 
 **W6 (Dec 7-13): candidate list and runnability check**
 
