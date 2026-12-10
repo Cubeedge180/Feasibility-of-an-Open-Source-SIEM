@@ -26,13 +26,19 @@ Remove-Item -Recurse -Force C:\AtomicRedTeam\tmp, C:\AtomicRedTeam\art.zip
 Invoke-AtomicTest T1685.005 -TestGuids b13e9306-3351-4b4b-a6e8-477358b0b498 -ShowDetailsBrief
 ```
 
-Kali (`sudo pwsh`, because the Linux tests need root):
+Kali: first start PowerShell as root in the terminal (the Linux tests need root); the
+prompt changes to `PS /home/...>`. Everything after that line is PowerShell, not zsh:
+
+```bash
+sudo pwsh
+```
 
 ```powershell
+$sha = '<atomics-sha>'   # the same SHA as on Windows
 Install-Module -Name invoke-atomicredteam -RequiredVersion 2.1.0 -Scope CurrentUser -Force
 Import-Module invoke-atomicredteam
 IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
-Install-AtomicsFolder -Branch <atomics-sha> -NoPayloads -Force
+Install-AtomicsFolder -Branch $sha -NoPayloads -Force
 Invoke-AtomicTest T1082 -ShowDetailsBrief
 ```
 
