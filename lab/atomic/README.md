@@ -81,7 +81,8 @@ Wazuh is expected to tag the old T1070.001, so this test also checks the id map.
 One SIEM per pass (D9). There is no `ready` snapshot yet (W7), so no revert between passes.
 Write the clock offsets before and after each pass (`lab/check_clocks.md`).
 
-**Pass A: prototype.** Mac: Wazuh down, prototype up (`docker compose up -d` in the repo).
+**Pass A: prototype.** Mac: Wazuh down (`docker compose -p single-node down`, from any folder),
+prototype up (`docker compose up -d` in the repo).
 Windows, as Administrator:
 
 ```powershell
@@ -106,11 +107,11 @@ Start-Service WazuhSvc
 powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w5-checkpoint.csv -RunId w5-checkpoint-wazuh -Endpoint win
 ```
 
-Then on the Mac, in `wazuh-docker/single-node/`. The export holds lab IPs, so it goes in
+Then on the Mac (any folder; `single-node` is wazuh-docker's compose project name). The export holds lab IPs, so it goes in
 `lab-local/` (and is git-ignored under `eval/results/`):
 
 ```bash
-docker compose exec -T wazuh.manager cat /var/ossec/logs/alerts/alerts.json > ~/Documents/Licenta/lab-local/w5-checkpoint-wazuh-alerts.json
+docker compose -p single-node exec -T wazuh.manager cat /var/ossec/logs/alerts/alerts.json > ~/Documents/Licenta/lab-local/w5-checkpoint-wazuh-alerts.json
 ```
 
 Afterwards, on Windows: `Set-Service fluent-bit -StartupType Automatic; Start-Service fluent-bit`.
