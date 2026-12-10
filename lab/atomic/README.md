@@ -1,0 +1,124 @@
+# Atomic Red Team runs and alert matching (W5)
+
+How attack runs are logged and scored: [ADR 0001](../../docs/decisions/0001-alert-matching.md)
+(decision-log D16). `<mac-ip>` is the Mac's UTM address from `lab-local/vms.md`. Never paste
+it, a VM IP or a token into git.
+
+## 1. Install Invoke-AtomicRedTeam and the atomics (once per VM, internet on)
+
+Pick the atomics commit once, on the Mac, and use the same full SHA on both VMs:
+open <https://github.com/redcanaryco/atomic-red-team/commits/master>, copy the newest
+full commit SHA, and write it into section 4 below.
+
+Windows (PowerShell as Administrator):
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+Install-Module -Name invoke-atomicredteam -RequiredVersion 2.1.0 -Scope CurrentUser -Force
+Import-Module invoke-atomicredteam
+IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+Install-AtomicsFolder -Branch <atomics-sha> -NoPayloads -Force
+Invoke-AtomicTest T1685.005 -TestGuids b13e9306-3351-4b4b-a6e8-477358b0b498 -ShowDetailsBrief
+```
+
+Kali (`sudo pwsh`, because the Linux tests need root):
+
+```powershell
+Install-Module -Name invoke-atomicredteam -RequiredVersion 2.1.0 -Scope CurrentUser -Force
+Import-Module invoke-atomicredteam
+IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+Install-AtomicsFolder -Branch <atomics-sha> -NoPayloads -Force
+Invoke-AtomicTest T1082 -ShowDetailsBrief
+```
+
+Each last line must list tests, not an error. If `-RequiredVersion 2.1.0` is not found,
+run without it and write the version `Get-Module invoke-atomicredteam` shows into section 4.
+`-NoPayloads` skips the `bin/` and `src/` folders that Defender quarantines. W6 adds them
+once Defender is off (lab-phase-plan W6).
+
+Get the wrapper and the checkpoint list (replace `<branch>` with `main` once merged):
+
+```powershell
+$base = 'https://raw.githubusercontent.com/Cubeedge180/Feasibility-of-an-Open-Source-SIEM/<branch>/lab'
+IWR "$base/run_atomic.ps1" -OutFile run_atomic.ps1 -UseBasicParsing
+IWR "$base/atomic/w5-checkpoint.csv" -OutFile w5-checkpoint.csv -UseBasicParsing
+```
+
+## 2. W5 checkpoint: one log clear, matched in both SIEMs
+
+Test: T1685.005 test 2, "Delete System Logs Using Clear-EventLog" (GUID `b13e9306-...`),
+which clears every classic log including Security, so it raises event 1102. Our rule
+`win_security_log_cleared` and Wazuh's stock rules both watch 1102. Test 1 clears only the
+System log, which neither SIEM watches. Atomic `master` already files it under the v19 id;
+Wazuh is expected to tag the old T1070.001, so this test also checks the id map.
+
+One SIEM per pass (D9). There is no `ready` snapshot yet (W7), so no revert between passes.
+Write the clock offsets before and after each pass (`lab/check_clocks.md`).
+
+**Pass A: prototype.** Mac: Wazuh down, prototype up (`docker compose up -d` in the repo).
+Windows, as Administrator:
+
+```powershell
+Stop-Service WazuhSvc
+powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w5-checkpoint.csv -RunId w5-checkpoint-proto -Endpoint win
+```
+
+It takes about 6 minutes (5 min gap). Then on the Mac, export our alerts since the pass started:
+
+```bash
+mkdir -p eval/results/w5-checkpoint-proto
+docker compose exec -T -e PGTZ=UTC postgres psql -U siem -d siem -c "\copy (SELECT a.alert_id, a.created_at, a.host, a.technique_ids, r.title AS rule FROM alerts a JOIN rules r USING (rule_version_id) WHERE a.created_at >= '<start_utc>') TO STDOUT CSV HEADER" > eval/results/w5-checkpoint-proto/alerts-prototype.csv
+```
+
+**Pass B: Wazuh.** Mac: prototype `docker compose down`, Wazuh up (set `vm.max_map_count` first,
+`lab/wazuh/README.md`). Windows, as Administrator (disabling fluent-bit stops the D12 task from
+restarting it when Security is cleared):
+
+```powershell
+Set-Service fluent-bit -StartupType Disabled; Stop-Service fluent-bit
+Start-Service WazuhSvc
+powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w5-checkpoint.csv -RunId w5-checkpoint-wazuh -Endpoint win
+```
+
+Then on the Mac, in `wazuh-docker/single-node/`. The export holds lab IPs, so it goes in
+`lab-local/` (and is git-ignored under `eval/results/`):
+
+```bash
+docker compose exec -T wazuh.manager cat /var/ossec/logs/alerts/alerts.json > ~/Documents/Licenta/lab-local/w5-checkpoint-wazuh-alerts.json
+```
+
+Afterwards, on Windows: `Set-Service fluent-bit -StartupType Automatic; Start-Service fluent-bit`.
+
+**Copy the results to the Mac.** On Windows, each pass leaves `results\<RunId>\ground-truth.csv`
+and `atomic-execution-log.csv` (no IPs in either). Copy both into
+`eval/results/<RunId>/` on the Mac. Two short files, so the clipboard is enough for now.
+
+## 3. Match
+
+Once, add the prototype's host names to `lab/hosts.csv` (Wazuh already uses `win`/`lin`):
+
+```bash
+docker compose exec -T postgres psql -U siem -d siem -c "SELECT DISTINCT host FROM events"
+```
+
+Add one line per endpoint, for example `DESKTOP-ABC123,win` and `kali,lin`. Then:
+
+```bash
+python -m eval.match_alerts eval/results/w5-checkpoint-proto/ground-truth.csv \
+    --siem prototype eval/results/w5-checkpoint-proto/alerts-prototype.csv
+python -m eval.match_alerts eval/results/w5-checkpoint-wazuh/ground-truth.csv \
+    --siem wazuh ~/Documents/Licenta/lab-local/w5-checkpoint-wazuh-alerts.json
+```
+
+Checkpoint W5 passes when both print `1/1 tests matched`. Each run folder gets `matched.csv`
+(MTTD in `mttd_s`) and `unmatched-alerts.csv`. If Wazuh prints `0/1`, open
+`unmatched-alerts.csv`: an alert for 1102 with no technique or another id is a finding for
+the thesis, not something to fix in the matcher.
+
+## 4. Pinned versions (fill in at install)
+
+| Item | Version |
+|---|---|
+| Invoke-AtomicRedTeam module | 2.1.0 (or as installed) |
+| atomic-red-team commit | `<atomics-sha>`, installed YYYY-MM-DD |
+| ATT&CK map | `eval/attack_v19_map.csv` from ATT&CK 19.2 (`python -m eval.build_attack_map`) |

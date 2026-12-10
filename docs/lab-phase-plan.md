@@ -139,6 +139,10 @@ second-machine option in guide section 2). Record the decision.
 | Claude | `eval/match_alerts.py`: joins alerts (prototype and Wazuh exports) to ground truth with the fixed rule (same host, technique or parent, within `start_utc + 15 min`); unit tests. |
 | Lucian | Install Invoke-AtomicRedTeam and the atomics on win and lin at a pinned commit (internet on). |
 
+Status 2026-12-10: design fixed in ADR 0001 (D16); wrapper, matcher and steps in
+`lab/atomic/README.md`. Checkpoint W5: Atomic T1685.005 test 2 (log clear) on win matched
+in the prototype pass and the Wazuh pass.
+
 **W6 (Dec 7-13): candidate list and runnability check**
 
 | Who | Step |
