@@ -6,9 +6,9 @@ it, a VM IP or a token into git.
 
 ## 1. Install Invoke-AtomicRedTeam and the atomics (once per VM, internet on)
 
-Pick the atomics commit once, on the Mac, and use the same full SHA on both VMs:
-open <https://github.com/redcanaryco/atomic-red-team/commits/master>, copy the newest
-full commit SHA, and write it into section 4 below.
+Pick the atomics commit once and use the same 40-character SHA on both VMs. In any
+PowerShell: `(IRM https://api.github.com/repos/redcanaryco/atomic-red-team/commits/master).sha`.
+Write it into section 4 below.
 
 Windows (PowerShell as Administrator):
 
