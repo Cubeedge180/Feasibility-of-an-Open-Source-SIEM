@@ -18,5 +18,9 @@ technique, from the reference labels. The scores report each test per alert
 and technique-clustered; `claim_supported` is the clustered verdict.
 
 - `triage_set/`: the labelled alert set and reference labels (to come).
-- Feasibility scorecard (RQ1) and attack-run metrics (MTTD, MTTA, detection
-  rate, FP rate): to come.
+Attack runs (F3, F5): `python -m eval.match_alerts <run>/ground-truth.csv --siem prototype|wazuh <alerts file>`
+writes `matched.csv` (MTTD per test) and `unmatched-alerts.csv`; rule in
+[ADR 0001](../docs/decisions/0001-alert-matching.md), steps in [lab/atomic/README.md](../lab/atomic/README.md).
+`attack_v19_map.csv` maps revoked ATT&CK ids to v19 (`python -m eval.build_attack_map`).
+
+- Feasibility scorecard (RQ1) and the remaining metrics (MTTA, FP rate): to come.

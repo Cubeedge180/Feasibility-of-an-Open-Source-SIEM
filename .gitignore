@@ -31,3 +31,6 @@ graphify-out/.graphify_build_state.json
 graphify-out/.graphify_partition_cache.json
 graphify-out/.graphify_labels.pending.json
 graphify-out/.graphify_labels.json.sig
+
+# Wazuh alert exports contain lab IPs (agent.ip, srcip, full_log): keep them in lab-local/
+eval/results/*/alerts-wazuh.json

@@ -103,3 +103,9 @@ Not a problem, recorded for honesty: the first wrong-password `sudo` test on
 Kali looked like it made no alert, because Claude checked the manager before the
 attempt was logged. The alerts were there (5401, 5503, 5557); the retest with
 three wrong passwords gave 5404 (level 10).
+
+## Week 5 (planned Nov 30 - Dec 6, run from Dec 10): Atomic install and first matched run
+
+| # | Date | Symptom | Cause | Fix | Time lost | Criterion | Status |
+|---|------|---------|-------|-----|-----------|-----------|--------|
+| 5.1 | 12-10 | Planned checkpoint test T1070.001 no longer exists in Atomic Red Team `master`. | Atomic moved its tests to ATT&CK v19 ids (now T1685.005); test 1 there clears only the System log, which no rule watches. | Checkpoint uses T1685.005 test 2 (clears Security, event 1102). Wazuh ids mapped via `eval/attack_v19_map.csv` (ADR 0001). | 0 (found before the run) | Lab, F3 (id mapping) | Confirmed |
