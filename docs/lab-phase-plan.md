@@ -144,7 +144,8 @@ Status 2026-12-10: design fixed in ADR 0001 (D16); wrapper, matcher and steps in
 in the prototype pass and the Wazuh pass.
 Prototype half met 2026-12-10: `w5-checkpoint-proto-2` matched 1/1, MTTD 22.8 s (first run
 `w5-checkpoint-proto` kept as failed: stack down, friction 5.8-5.9). Wazuh pass `w5-checkpoint-wazuh-2` 2026-12-10: Wazuh alerted after 1.8 s (63103) but tags T1070, so the strict
-matcher gives 0/1 (friction 5.12, decision pending).
+matcher gave 0/1; with D17 (parent of a revoked id counts) it matches 1/1, MTTD 1.8 s.
+Checkpoint W5 met 2026-12-10.
 
 **W6 (Dec 7-13): candidate list and runnability check**
 

@@ -178,3 +178,12 @@ def test_main_writes_matched_and_unmatched(tmp_path):
     assert matched[0]["mttd_s"] == "30.0"
     with open(tmp_path / "unmatched-alerts.csv", newline="") as f:
         assert [r["alert_id"] for r in csv.DictReader(f)] == ["x2"]
+
+
+def test_parent_of_the_old_id_matches():
+    # Wazuh 4.14 tags the log clear with T1070, parent of the revoked T1070.001 (now T1685.005).
+    rows, _ = _match([_test(technique="T1685.005")], [_alert(techniques=["T1070"])])
+    assert rows[0]["alerts"] == 1
+    # A parent of some other old id does not count.
+    rows, _ = _match([_test(technique="T1685.005")], [_alert(techniques=["T1562"])])
+    assert rows[0]["alerts"] == 0
