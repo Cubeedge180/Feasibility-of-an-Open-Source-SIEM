@@ -33,6 +33,19 @@ prompt changes to `PS /home/...>`. Everything after that line is PowerShell, not
 sudo pwsh
 ```
 
+If that says `pwsh: command not found`, install PowerShell 7.6.3 LTS from Microsoft's
+arm64 archive first (friction log 5.5):
+
+```bash
+VER=7.6.3
+curl -fLo /tmp/pwsh.tgz https://github.com/PowerShell/PowerShell/releases/download/v$VER/powershell-$VER-linux-arm64.tar.gz
+sudo mkdir -p /opt/microsoft/powershell/7
+sudo tar zxf /tmp/pwsh.tgz -C /opt/microsoft/powershell/7
+sudo chmod +x /opt/microsoft/powershell/7/pwsh
+sudo ln -sf /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh
+pwsh --version
+```
+
 ```powershell
 $sha = '<atomics-sha>'   # the same SHA as on Windows
 Install-Module -Name invoke-atomicredteam -RequiredVersion 2.1.0 -Scope CurrentUser -Force
@@ -132,6 +145,7 @@ the thesis, not something to fix in the matcher.
 
 | Item | Version |
 |---|---|
+| PowerShell on Kali | 7.6.3 (linux-arm64 archive) |
 | Invoke-AtomicRedTeam module | 2.1.0 (or as installed) |
 | atomic-red-team commit | `<atomics-sha>`, installed YYYY-MM-DD |
 | ATT&CK map | `eval/attack_v19_map.csv` from ATT&CK 19.2 (`python -m eval.build_attack_map`) |
