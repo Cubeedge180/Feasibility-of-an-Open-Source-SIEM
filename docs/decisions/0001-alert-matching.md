@@ -35,6 +35,14 @@ made the plain rule ambiguous:
 7. Outputs per run: `matched.csv` (one row per test: alert count, first alert, MTTD seconds)
    and `unmatched-alerts.csv`.
 
+## Amendment D17 (2026-12-10)
+
+The W5 Wazuh checkpoint showed Wazuh 4.14 tagging the log clear with T1070, the parent of the
+revoked T1070.001. Rule 3 now also accepts the parent of any old id that maps to the test's
+technique (T1070 for a T1685.005 test), because that tag was correct in the ATT&CK version
+Wazuh ships; rejecting it would measure taxonomy lag, not detection. Decided by Lucian before
+any measured run.
+
 ## Alternatives considered
 
 - 15 min gap so windows cannot overlap: no tie rule needed, but a 25-test pass takes ~6 h.

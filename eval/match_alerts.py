@@ -3,7 +3,8 @@
 Matching rule, fixed before the runs (lab-build-guide 6.3, ADR 0001): an alert counts for a
 test if it is on the test's host, carries the test's technique or its parent, and its time is
 within [start_utc, start_utc + 15 min]. Technique ids on both sides are first mapped to
-ATT&CK v19 (eval/attack_v19_map.csv), because Atomic Red Team and Wazuh still use revoked ids.
+ATT&CK v19 (eval/attack_v19_map.csv), because Atomic Red Team and Wazuh still use revoked ids;
+the parent of a revoked id also counts (D17).
 An alert inside two tests' windows goes to the latest test that started before it. Alerts
 without a technique never match; they are listed in unmatched-alerts.csv.
 
@@ -116,9 +117,16 @@ def load_host_aliases(path: Path = HOSTS) -> dict[str, str]:
         return {r["host"].lower(): r["endpoint"] for r in csv.DictReader(f)}
 
 
-def _accepted(technique: str) -> set[str]:
-    """Technique ids an alert may carry to count for a test of `technique`: itself or parent."""
-    return {technique, technique.split(".")[0]}
+def _parent(technique: str) -> str:
+    return technique.split(".")[0]
+
+
+def _accepted(technique: str, attack_map: dict[str, str]) -> set[str]:
+    """Ids (after mapping) an alert may carry to count for a test of v19 `technique`: the id,
+    its parent, or the parent of an old id it replaced (D17: Wazuh tags T1070, the parent of
+    the revoked T1070.001 that became T1685.005)."""
+    old_parents = {_parent(old) for old, new in attack_map.items() if new == technique}
+    return {technique, _parent(technique)} | {attack_map.get(p, p) for p in old_parents}
 
 
 def match(
@@ -126,6 +134,9 @@ def match(
 ) -> tuple[list[dict], list[Alert]]:
     by_start = sorted(tests, key=lambda t: t["start_utc"], reverse=True)
     hits: dict[int, list[Alert]] = {id(t): [] for t in tests}
+    accepted = {
+        id(t): _accepted(attack_map.get(t["technique"], t["technique"]), attack_map) for t in tests
+    }
     unmatched = []
     for alert in alerts:
         host = aliases.get(alert.host.lower(), alert.host)
@@ -136,7 +147,7 @@ def match(
                 for t in by_start
                 if t["endpoint"] == host
                 and t["start_utc"] <= alert.time <= t["start_utc"] + WINDOW
-                and mapped & _accepted(attack_map.get(t["technique"], t["technique"]))
+                and mapped & accepted[id(t)]
             ),
             None,
         )

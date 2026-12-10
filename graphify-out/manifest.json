@@ -576,9 +576,9 @@
     "semantic_hash": "0ae48dad7b368f019604a576b56265bc"
   },
   "docs/lab-phase-plan.md": {
-    "mtime": 1796900429.987163,
-    "seen": 1796900480.0635803,
-    "ast_hash": "6673d2e1bd40f8dfcec3fa4846f930c2",
+    "mtime": 1796941517.653409,
+    "seen": 1796941526.0248423,
+    "ast_hash": "243f8510a70cd8a39e6c67cc06444c96",
     "semantic_hash": ""
   },
   "docs/project/README.md": {
@@ -624,9 +624,9 @@
     "semantic_hash": "00bf1740ce80740e355debd7287e4a53"
   },
   "docs/thesis/decision-log.md": {
-    "mtime": 1796900355.8074884,
-    "seen": 1796900480.0635874,
-    "ast_hash": "af72a744dfacb779d63b5b3dc0c78b19",
+    "mtime": 1796941517.652385,
+    "seen": 1796941526.0248554,
+    "ast_hash": "8c805656e9862c0533dc0353a3c72311",
     "semantic_hash": ""
   },
   "docs/thesis/defendability-review.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "docs/thesis/setup-friction-log.md": {
-    "mtime": 1796900429.9875195,
-    "seen": 1796900480.063591,
-    "ast_hash": "a5f162cb7c19cbd51fe74dae640f6e60",
+    "mtime": 1796941517.653176,
+    "seen": 1796941526.0248587,
+    "ast_hash": "92bd3d0199cfee9a6d4de0971c63c539",
     "semantic_hash": ""
   },
   "eval/build_attack_map.py": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "eval/match_alerts.py": {
-    "mtime": 1796900472.8567927,
-    "seen": 1796900480.063508,
-    "ast_hash": "4271fb2109906d8f8a6c8b48c3fcdafc",
+    "mtime": 1796941495.097237,
+    "seen": 1796941526.02476,
+    "ast_hash": "dc5bf635cbfb29e6104753692af91c02",
     "semantic_hash": ""
   },
   "lab/run_atomic.ps1": {
@@ -828,21 +828,21 @@
     "semantic_hash": ""
   },
   "tests/test_match_alerts.py": {
-    "mtime": 1796900472.8569741,
-    "seen": 1796900480.0635326,
-    "ast_hash": "38fe84ac2c58bc367bdb88d3c4c70714",
+    "mtime": 1796941495.097237,
+    "seen": 1796941526.0247881,
+    "ast_hash": "08c9ce912a37cf4cf395559fd22f0922",
     "semantic_hash": ""
   },
   "docs/decisions/0001-alert-matching.md": {
-    "mtime": 1796900355.7892542,
-    "seen": 1796900480.0635762,
-    "ast_hash": "d26958a6e3d910745b264214d2013566",
+    "mtime": 1796941517.6528432,
+    "seen": 1796941526.0248377,
+    "ast_hash": "de90e13df63b862e909c7bd5d495afec",
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1796900416.4344378,
-    "seen": 1796900480.0635955,
-    "ast_hash": "e32111494a9d2d0440c7e89b0e1f751d",
+    "mtime": 1796935861.2273507,
+    "seen": 1796941526.024864,
+    "ast_hash": "0e50241364f104b34dfcaa6d4c936d7d",
     "semantic_hash": ""
   }
 }
