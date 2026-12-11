@@ -157,6 +157,11 @@ Checkpoint W5 met 2026-12-10.
 
 Checkpoint W6: about 12 runnable techniques; dropped ones listed with reasons.
 
+Status 2026-12-11: selection rule fixed (D18) and built: `lab/build_attack_matrix.py` wrote
+`lab/attack-matrix.csv` (27 candidate techniques, 118 tests, 7 filtered as lab-impossible) and
+the run list `lab/atomic/w6-runnability.csv` (111 tests). Steps for the VM check:
+`lab/atomic/README.md` section 5.
+
 **W7 (Dec 14-20): dev / held-out split, `ready` snapshots**
 
 | Who | Step |
