@@ -1,0 +1,2 @@
+test_guid,exit_code,cleanup_ok,note
+39cb0e67-dd0d-4b74-a74b-c072db7ae991,0,false,"T1574.006-1 cleanup ran 'sudo rm /etc/ld.so.preload' which failed ('sudo: account validation failure'); Invoke-AtomicTest -Cleanup does not report this, so ground-truth.csv says true. Console log of w6-run-lin, 2026-12-11. Later lin tests re-run on a reverted VM (w6-run-lin-b)."
