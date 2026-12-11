@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "docs/thesis/setup-friction-log.md": {
-    "mtime": 1796998517.9487076,
-    "seen": 1796998524.198203,
-    "ast_hash": "f8666f46c80d2dc312b96381f162f6a1",
+    "mtime": 1797000104.7754886,
+    "seen": 1797000106.160985,
+    "ast_hash": "539b6a8664ef2e0bc31d67520de61770",
     "semantic_hash": ""
   },
   "eval/build_attack_map.py": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1796998517.94695,
-    "seen": 1796998524.1982496,
-    "ast_hash": "3f4d159d1cccf49ed760b93eb29c4b3c",
+    "mtime": 1797000104.7748134,
+    "seen": 1797000106.1609912,
+    "ast_hash": "cf866cfa5988a521236f941b14731b2b",
     "semantic_hash": ""
   },
   "lab/build_attack_matrix.py": {
