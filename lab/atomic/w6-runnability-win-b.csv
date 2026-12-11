@@ -1,0 +1,12 @@
+technique,test_guid,endpoint,set
+T1105,a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b,win,runnability-b
+T1105,42dc4460-9aa6-45d3-b1a6-3955d34e1fe8,win,runnability-b
+T1105,2ca61766-b456-4fcf-a35a-1233685e1cad,win,runnability-b
+T1569.002,2382dee2-a75f-49aa-9378-f52df6ed3fb1,win,runnability-b
+T1569.002,873106b7-cfed-454b-8680-fa9f6400431c,win,runnability-b
+T1569.002,31eb7828-97d7-4067-9c1e-c6feb85edc4b,win,runnability-b
+T1569.002,a5d8cdeb-be90-43a9-8b26-cc618deac1e0,win,runnability-b
+T1569.002,b8db787e-dbea-493c-96cb-9272296ddc49,win,runnability-b
+T1685.005,e6abb60e-26b8-41da-8aae-0c35174b0967,win,runnability-b
+T1685.005,b13e9306-3351-4b4b-a6e8-477358b0b498,win,runnability-b
+T1685.005,83dac837-5685-45ed-b10b-9f047572100b,win,runnability-b

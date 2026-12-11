@@ -1,119 +1,119 @@
 endpoint,rank,ctid_parent,technique,forced,test_number,test_guid,test_name,log_source,playbook,test_runs,technique_status,drop_reason
-win,1,T1059,T1059.001,no,1,f3132740-55bc-48c4-bcc0-758a459cd027,Mimikatz,"sysmon,security",no,,,
-win,1,T1059,T1059.001,no,2,a21bb23e-e677-4ee7-af90-6931b57b6350,Run BloodHound from local disk,"sysmon,security",no,,,
-win,1,T1059,T1059.001,no,3,bf8c1441-4674-4dab-8e4e-39d93d08f9b7,Run Bloodhound from Memory using Download Cradle,"sysmon,security",no,,,
-win,1,T1059,T1059.001,no,4,af1800cf-9f9d-4fd1-a709-14b1e6de020d,Mimikatz - Cradlecraft PsSendKeys,"sysmon,security",no,,,
-win,1,T1059,T1059.001,no,5,06a220b6-7e29-4bd8-9d07-5b4d86742372,Invoke-AppPathBypass,"sysmon,security",no,,,
-win,2,T1047,T1047,no,1,c107778c-dcf5-47c5-af2e-1d058a3df3ea,WMI Reconnaissance Users,"sysmon,security",no,,,
-win,2,T1047,T1047,no,2,5750aa16-0e59-4410-8b9a-8a47ca2788e2,WMI Reconnaissance Processes,"sysmon,security",no,,,
-win,2,T1047,T1047,no,3,718aebaa-d0e0-471a-8241-c5afa69c7414,WMI Reconnaissance Software,"sysmon,security",no,,,
-win,2,T1047,T1047,no,4,0fd48ef7-d890-4e93-a533-f7dedd5191d3,WMI Reconnaissance List Remote Services,"sysmon,security",no,,,
-win,2,T1047,T1047,no,5,b3bdfc91-b33e-4c6d-a5c8-d64bee0276b3,WMI Execute Local Process,"sysmon,security",no,,,
-win,3,T1053,T1053.005,no,1,fec27f65-db86-4c2d-b66c-61945aee87c2,Scheduled Task Startup Script,"sysmon,security",no,,,
-win,3,T1053,T1053.005,no,2,42f53695-ad4a-4546-abb6-7d837f644a71,Scheduled task Local,"sysmon,security",no,,,
-win,3,T1053,T1053.005,no,3,2e5eac3e-327b-4a88-a0c0-c4057039a8dd,Scheduled task Remote,"sysmon,security",no,,,
-win,3,T1053,T1053.005,no,4,af9fd58f-c4ac-4bf2-a9ba-224b71ff25fd,Powershell Cmdlet Scheduled Task,"sysmon,security",no,,,
-win,3,T1053,T1053.005,no,5,ecd3fa21-7792-41a2-8726-2c5c673414d3,Task Scheduler via VBA,"sysmon,security",no,,,filter: needs Microsoft Office
-win,3,T1053,T1053.005,no,6,e16b3b75-dc9e-4cde-a23d-dfa2d0507b3b,WMI Invoke-CimMethod Scheduled Task,"sysmon,security",no,,,
-win,4,T1055,T1055,no,1,1c91e740-1729-4329-b779-feba6e71d048,Shellcode execution via VBA,"sysmon,security",no,,,filter: needs Microsoft Office
-win,4,T1055,T1055,no,2,3203ad24-168e-4bec-be36-f79b13ef8a83,Remote Process Injection in LSASS via mimikatz,"sysmon,security",no,,,filter: needs a domain
-win,4,T1055,T1055,no,3,c6952f41-6cf0-450a-b352-2ca8dae7c178,Section View Injection,"sysmon,security",no,,,
-win,4,T1055,T1055,no,4,49543237-25db-497b-90df-d0a0a6e8fe2c,Dirty Vanity process Injection,"sysmon,security",no,,,
-win,4,T1055,T1055,no,5,0128e48e-8c1a-433a-a11a-a5387384f1e1,Read-Write-Execute process Injection,"sysmon,security",no,,,
-win,4,T1055,T1055,no,6,2315ce15-38b6-46ac-a3eb-5e21abef2545,Process Injection with Go using UuidFromStringA WinAPI,"sysmon,security",no,,,
-win,4,T1055,T1055,no,7,7362ecef-6461-402e-8716-7410e1566400,Process Injection with Go using EtwpCreateEtwThread WinAPI,"sysmon,security",no,,,
-win,5,T1218,T1218,no,1,c426dacf-575d-4937-8611-a148a86a5e61,mavinject - Inject DLL into running process,"sysmon,security",no,,,
-win,5,T1218,T1218,no,2,ad2c17ed-f626-4061-b21e-b9804a6f3655,Register-CimProvider - Execute evil dll,"sysmon,security",no,,,
-win,5,T1218,T1218,no,3,54ad7d5a-a1b5-472c-b6c4-f8090fb2daef,InfDefaultInstall.exe .inf Execution,"sysmon,security",no,,,
-win,5,T1218,T1218,no,4,db020456-125b-4c8b-a4a7-487df8afb5a2,ProtocolHandler.exe Downloaded a Suspicious File,"sysmon,security",no,,,
-win,5,T1218,T1218,no,5,7cbb0f26-a4c1-4f77-b180-a009aa05637e,Microsoft.Workflow.Compiler.exe Payload Execution,"sysmon,security",no,,,
-win,6,T1574,T1574.001,no,1,8549ad4b-b5df-4a2d-a3d7-2aee9e7052a3,DLL Search Order Hijacking - amsi.dll,"sysmon,security",no,,,
-win,6,T1574,T1574.001,no,2,46ed938b-c617-429a-88dc-d49b5c9ffedb,Phantom Dll Hijacking - WinAppXRT.dll,"sysmon,security",no,,,
-win,6,T1574,T1574.001,no,3,5898902d-c5ad-479a-8545-6f5ab3cfc87f,Phantom Dll Hijacking - ualapi.dll,"sysmon,security",no,,,
-win,6,T1574,T1574.001,no,4,65526037-7079-44a9-bda1-2cb624838040,DLL Side-Loading using the Notepad++ GUP.exe binary,"sysmon,security",no,,,
-win,6,T1574,T1574.001,no,5,d322cdd7-7d60-46e3-9111-648848da7c02,DLL Side-Loading using the dotnet startup hook environment variable,"sysmon,security",no,,,
-win,7,T1562,T1685,no,1,40075d5f-3a70-4c66-9125-f72bee87247d,Windows Disable LSA Protection,"sysmon,security",no,,,
-win,7,T1562,T1685,no,14,811b3e76-c41b-430c-ac0d-e2380bfaa164,Unload Sysmon Filter Driver,"sysmon,security",no,,,
-win,7,T1562,T1685,no,15,a316fb2e-5344-470d-91c1-23e15c374edc,Uninstall Sysmon,"sysmon,security",no,,,
-win,7,T1562,T1685,no,16,695eed40-e949-40e5-b306-b4031e4154bd,AMSI Bypass - AMSI InitFailed,"sysmon,security",no,,,
-win,7,T1562,T1685,no,17,13f09b91-c953-438e-845b-b585e51cac9b,AMSI Bypass - Remove AMSI Provider Reg Key,"sysmon,security",no,,,
-win,8,T1543,T1543.003,no,1,ed366cde-7d12-49df-a833-671904770b9f,Modify Fax service to run PowerShell,"sysmon,security",no,,,
-win,8,T1543,T1543.003,no,2,981e2942-e433-44e9-afc1-8c957a1496b6,Service Installation CMD,"sysmon,security",no,,,
-win,8,T1543,T1543.003,no,3,491a4af6-a521-4b74-b23b-f7b3f1ee9e77,Service Installation PowerShell,"sysmon,security",no,,,
-win,8,T1543,T1543.003,no,4,ef0581fd-528e-4662-87bc-4c2affb86940,TinyTurla backdoor service w64time,"sysmon,security",no,,,
-win,8,T1543,T1543.003,no,5,fb4151a2-db33-4f8c-b7f8-78ea8790f961,Remote Service Installation CMD,"sysmon,security",no,,,
-win,9,T1036,T1036.003,no,1,5ba5a3d1-cf3c-4499-968a-a93155d1f717,Masquerading as Windows LSASS process,"sysmon,security",no,,,
-win,9,T1036,T1036.003,no,3,3a2a578b-0a01-46e4-92e3-62e2859b42f0,Masquerading - cscript.exe running as notepad.exe,"sysmon,security",no,,,
-win,9,T1036,T1036.003,no,4,24136435-c91a-4ede-9da1-8b284a1c1a23,Masquerading - wscript.exe running as svchost.exe,"sysmon,security",no,,,
-win,9,T1036,T1036.003,no,5,ac9d0fc3-8aa8-4ab5-b11f-682cd63b40aa,Masquerading - powershell.exe running as taskhostw.exe,"sysmon,security",no,,,
-win,9,T1036,T1036.003,no,6,bc15c13f-d121-4b1f-8c7d-28d95854d086,Masquerading - non-windows exe running as windows exe,"sysmon,security",no,,,
-win,10,T1112,T1112,no,1,1324796b-d0f6-455a-b4ae-21ffee6aa6b9,Modify Registry of Current User Profile - cmd,"sysmon,security",no,,,
-win,10,T1112,T1112,no,2,282f929a-6bc5-42b8-bd93-960c3ba35afe,Modify Registry of Local Machine - cmd,"sysmon,security",no,,,
-win,10,T1112,T1112,no,3,c0413fb5-33e2-40b7-9b6f-60b29f4a7a18,Modify registry to store logon credentials,"sysmon,security",no,,,
-win,10,T1112,T1112,no,4,68254a85-aa42-4312-a695-38b7276307f8,Use Powershell to Modify registry to store logon credentials,"sysmon,security",no,,,
-win,10,T1112,T1112,no,5,cf447677-5a4e-4937-a82c-e47d254afd57,Add domain to Trusted sites Zone,"sysmon,security",no,,,
-win,11,T1095,T1095,no,1,0268e63c-e244-42db-bef7-72a9e59fc1fc,ICMP C2,"sysmon,security",no,,,
-win,11,T1095,T1095,no,2,bcf0d1c1-3f6a-4847-b1c9-7ed4ea321f37,Netcat C2,"sysmon,security",no,,,
-win,11,T1095,T1095,no,3,3e0e0e7f-6aa2-4a61-b61d-526c2cc9330e,Powercat C2,"sysmon,security",no,,,
-win,11,T1095,T1095,no,5,b2858526-001a-4b94-8036-d18dab2898a6,Turla Topinambour TCP Callback via Inline .NET,"sysmon,security",no,,,
-win,12,T1090,T1090.003,no,1,14d55ca0-920e-4b44-8425-37eedd72b173,Psiphon,"sysmon,security",no,,,
-win,12,T1090,T1090.003,no,2,7b9d85e5-c4ce-4434-8060-d3de83595e69,Tor Proxy Usage - Windows,"sysmon,security",no,,,
-win,13,T1027,T1027.009,no,1,09b8f49c-58b8-49f4-bec7-d80d9163fb5c,Embed Simulated Payload Overlay in Carrier Executable,"sysmon,security",no,,,
-win,13,T1027,T1027.009,no,2,4f37ebea-bfaa-41c7-97bd-08bba0b8855d,Embed Simulated Payload Data in Carrier Image File,"sysmon,security",no,,,
-win,13,T1027,T1027.009,no,3,53b9902a-5ba5-4217-93e7-5d5571d163b4,Embed Simulated Payload Data in Carrier PDF File,"sysmon,security",no,,,
-win,13,T1027,T1027.009,no,4,1920a80e-7376-4d9f-afe9-1c7f8b0882ba,Embed Base64 Payload String in INI Configuration File,"sysmon,security",no,,,
-win,13,T1027,T1027.009,no,5,025544b0-07ab-4fa3-97b3-17da2343a5eb,Embed Base64 Payload String in JSON Configuration File,"sysmon,security",no,,,
-win,14,T1564,T1564.001,no,3,f70974c8-c094-4574-b542-2c545af95a32,Create Windows System File with Attrib,"sysmon,security",no,,,
-win,14,T1564,T1564.001,no,4,dadb792e-4358-4d8d-9207-b771faa0daa5,Create Windows Hidden File with Attrib,"sysmon,security",no,,,
-win,14,T1564,T1564.001,no,8,f650456b-bd49-4bc1-ae9d-271b5b9581e7,Hide Files Through Registry,"sysmon,security",no,,,
-win,14,T1564,T1564.001,no,9,7f66d539-4fbe-4cfa-9a56-4a2bf660c58a,Create Windows Hidden File with powershell,"sysmon,security",no,,,
-win,14,T1564,T1564.001,no,10,d380c318-0b34-45cb-9dad-828c11891e43,Create Windows System File with powershell,"sysmon,security",no,,,
-win,15,T1105,T1105,no,7,dd3b61dd-7bbc-48cd-ab51-49ad1a776df0,certutil download (urlcache),"sysmon,security",no,,,
-win,15,T1105,T1105,no,8,ffd492e3-0455-4518-9fb1-46527c9f241b,certutil download (verifyctl),"sysmon,security",no,,,
-win,15,T1105,T1105,no,9,a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b,Windows - BITSAdmin BITS Download,"sysmon,security",no,,,
-win,15,T1105,T1105,no,10,42dc4460-9aa6-45d3-b1a6-3955d34e1fe8,Windows - PowerShell Download,"sysmon,security",no,,,
-win,15,T1105,T1105,no,11,2ca61766-b456-4fcf-a35a-1233685e1cad,OSTAP Worming Activity,"sysmon,security",no,,,
-win,16,T1569,T1569.002,no,1,2382dee2-a75f-49aa-9378-f52df6ed3fb1,Execute a Command as a Service,"sysmon,security",no,,,
-win,16,T1569,T1569.002,no,2,873106b7-cfed-454b-8680-fa9f6400431c,Use PsExec to execute a command on a remote host,"sysmon,security",no,,,
-win,16,T1569,T1569.002,no,4,31eb7828-97d7-4067-9c1e-c6feb85edc4b,BlackCat pre-encryption cmds with Lateral Movement,"sysmon,security",no,,,
-win,16,T1569,T1569.002,no,5,a5d8cdeb-be90-43a9-8b26-cc618deac1e0,Use RemCom to execute a command on a remote host,"sysmon,security",no,,,
-win,16,T1569,T1569.002,no,6,b8db787e-dbea-493c-96cb-9272296ddc49,Snake Malware Service Create,"sysmon,security",no,,,
-lin,1,T1059,T1059.004,no,1,7e7ac3ed-f795-4fa5-b711-09d6fbe9b873,Create and Execute Bash Shell Script,auditd,no,,,
-lin,1,T1059,T1059.004,no,2,d0c88567-803d-4dca-99b4-7ce65e7b257c,Command-Line Interface,auditd,no,,,
-lin,1,T1059,T1059.004,no,3,46274fc6-08a7-4956-861b-24cbbaa0503c,Harvest SUID executable files,auditd,no,,,
-lin,1,T1059,T1059.004,no,4,a2b35a63-9df1-4806-9a4d-5fe0500845f2,LinEnum tool execution,auditd,no,,,
-lin,1,T1059,T1059.004,no,5,8cd1947b-4a54-41fb-b5ea-07d0ace04f81,New script file in the tmp directory,auditd,no,,,
-lin,2,T1053,T1053.003,no,1,435057fb-74b1-410e-9403-d81baf194f75,Cron - Replace crontab with referenced file,auditd,no,,,
-lin,2,T1053,T1053.003,no,2,b7d42afa-9086-4c8a-b7b0-8ea3faa6ebb0,Cron - Add script to all cron subfolders,auditd,no,,,
-lin,2,T1053,T1053.003,no,3,078e69eb-d9fb-450e-b9d0-2e118217c846,Cron - Add script to /etc/cron.d folder,auditd,no,,,
-lin,2,T1053,T1053.003,no,4,2d943c18-e74a-44bf-936f-25ade6cccab4,Cron - Add script to /var/spool/cron/crontabs/ folder,auditd,no,,,
-lin,3,T1055,T1055.009,no,1,50859b3b-b088-4c7b-973d-03a0365a9bf9,Inplace Instruction Overwrite,auditd,no,,,
-lin,3,T1055,T1055.009,no,2,3f452c87-25b5-47c0-81d8-01908df1b927,Instruction Overwrite Jump,auditd,no,,,
-lin,3,T1055,T1055.009,no,3,4383bbd3-aa6c-49fd-a1a9-cf112c95982c,GOT Injection,auditd,no,,,
-lin,3,T1055,T1055.009,no,4,5fabf878-7dd4-48d3-9995-408fac68e166,Return Address Overwrite,auditd,no,,,
-lin,3,T1055,T1055.009,no,5,3d9e332e-60c9-407a-af4c-a9ae43c4f1d0,ROP chain Mprotect Return Address Overwrite,auditd,no,,,
-lin,4,T1574,T1574.006,no,1,39cb0e67-dd0d-4b74-a74b-c072db7ae991,Shared Library Injection via /etc/ld.so.preload,auditd,no,,,
-lin,4,T1574,T1574.006,no,2,bc219ff7-789f-4d51-9142-ecae3397deae,Shared Library Injection via LD_PRELOAD,auditd,no,,,
-lin,5,T1562,T1685,no,2,c3a377f9-1203-4454-aa35-9d391d34768f,Disable journal logging via systemctl utility,auditd,no,,,
-lin,5,T1562,T1685,no,3,12e5551c-8d5c-408e-b3e4-63f53b03379f,Disable journal logging via sed utility,auditd,no,,,
-lin,5,T1562,T1685,no,4,4ce786f8-e601-44b5-bfae-9ebb15a7d1c8,Disable syslog,auditd,no,,,
-lin,5,T1562,T1685,no,5,db9de996-441e-4ae0-947b-61b6871e2fdf,Disable syslog (freebsd),auditd,no,,,filter: wrong Linux distribution
-lin,5,T1562,T1685,no,6,ae8943f7-0f8d-44de-962d-fbc2e2f03eb8,Disable Cb Response,auditd,no,,,
-lin,5,T1562,T1685,no,7,fc225f36-9279-4c39-b3f9-5141ab74f8d8,Disable SELinux,auditd,no,,,
-lin,6,T1543,T1543.002,no,1,d9e4f24f-aa67-4c6e-bcbf-85622b697a7c,Create Systemd Service,auditd,no,,,
-lin,6,T1543,T1543.002,no,2,760fe8d2-79d9-494f-905e-a239a3df86f6,Create SysV Service,auditd,no,,,
-lin,6,T1543,T1543.002,no,3,c35ac4a8-19de-43af-b9f8-755da7e89c89,"Create Systemd Service file,  Enable the service , Modify and Reload the service.",auditd,no,,,
-lin,6,T1543,T1543.002,no,4,a29738b0-0e14-488c-984f-6a851fcdbcfe,TeamPCP Aqua Trivy Persistence,auditd,no,,,
-lin,7,T1036,T1036.004,no,3,f0e3aaea-5cd9-4db6-a077-631dd19b27a8,linux rename /proc/pid/comm using prctl,auditd,no,,,
-lin,7,T1036,T1036.004,no,4,ad4b73c2-d6e2-4d8b-9868-4c6f55906e01,Hiding a malicious process with bind mounts,auditd,no,,,
-lin,8,T1090,T1090.001,no,1,0ac21132-4485-4212-a681-349e8a6637cd,Connection Proxy,auditd,no,,,
-lin,9,T1027,T1027.004,no,3,d0377aa6-850a-42b2-95f0-de558d80be57,C compile,auditd,no,,,
-lin,9,T1027,T1027.004,no,4,da97bb11-d6d0-4fc1-b445-e443d1346efe,CC compile,auditd,no,,,
-lin,9,T1027,T1027.004,no,5,78bd3fa7-773c-449e-a978-dc1f1500bc52,Go compile,auditd,no,,,
-win,,,T1685.005,yes,1,e6abb60e-26b8-41da-8aae-0c35174b0967,Clear Logs,"sysmon,security",yes,,,
-win,,,T1685.005,yes,2,b13e9306-3351-4b4b-a6e8-477358b0b498,Delete System Logs Using Clear-EventLog,"sysmon,security",yes,,,
-win,,,T1685.005,yes,3,1b682d84-f075-4f93-9a89-8a8de19ffd6e,Clear Event Logs via VBA,"sysmon,security",yes,,,filter: needs Microsoft Office
-win,,,T1685.005,yes,4,83dac837-5685-45ed-b10b-9f047572100b,BlackCat Ransomware Full Log Clear,"sysmon,security",yes,,,
-lin,,,T1110.001,yes,5,ba1bf0b6-f32b-4db0-b7cc-d78cacc76700,SUDO Brute Force - Debian,auditd,yes,,,
-lin,,,T1110.001,yes,6,4097bc00-5eeb-4d56-aaf9-287d60351d95,SUDO Brute Force - Redhat,auditd,yes,,,filter: wrong Linux distribution
-lin,,,T1110.001,yes,7,abcde488-e083-4ee7-bc85-a5684edd7541,SUDO Brute Force - FreeBSD,auditd,yes,,,filter: wrong Linux distribution
+win,1,T1059,T1059.001,no,1,f3132740-55bc-48c4-bcc0-758a459cd027,Mimikatz,"sysmon,security",no,no,dropped,never ran
+win,1,T1059,T1059.001,no,2,a21bb23e-e677-4ee7-af90-6931b57b6350,Run BloodHound from local disk,"sysmon,security",no,no,dropped,exit code -2146233087
+win,1,T1059,T1059.001,no,3,bf8c1441-4674-4dab-8e4e-39d93d08f9b7,Run Bloodhound from Memory using Download Cradle,"sysmon,security",no,no,dropped,never ran
+win,1,T1059,T1059.001,no,4,af1800cf-9f9d-4fd1-a709-14b1e6de020d,Mimikatz - Cradlecraft PsSendKeys,"sysmon,security",no,no,dropped,never ran
+win,1,T1059,T1059.001,no,5,06a220b6-7e29-4bd8-9d07-5b4d86742372,Invoke-AppPathBypass,"sysmon,security",no,no,dropped,never ran
+win,2,T1047,T1047,no,1,c107778c-dcf5-47c5-af2e-1d058a3df3ea,WMI Reconnaissance Users,"sysmon,security",no,no,dropped,exit code 1
+win,2,T1047,T1047,no,2,5750aa16-0e59-4410-8b9a-8a47ca2788e2,WMI Reconnaissance Processes,"sysmon,security",no,no,dropped,exit code 1
+win,2,T1047,T1047,no,3,718aebaa-d0e0-471a-8241-c5afa69c7414,WMI Reconnaissance Software,"sysmon,security",no,no,dropped,exit code 1
+win,2,T1047,T1047,no,4,0fd48ef7-d890-4e93-a533-f7dedd5191d3,WMI Reconnaissance List Remote Services,"sysmon,security",no,no,dropped,exit code 1
+win,2,T1047,T1047,no,5,b3bdfc91-b33e-4c6d-a5c8-d64bee0276b3,WMI Execute Local Process,"sysmon,security",no,no,dropped,exit code 1
+win,3,T1053,T1053.005,no,1,fec27f65-db86-4c2d-b66c-61945aee87c2,Scheduled Task Startup Script,"sysmon,security",no,yes,kept,
+win,3,T1053,T1053.005,no,2,42f53695-ad4a-4546-abb6-7d837f644a71,Scheduled task Local,"sysmon,security",no,yes,kept,
+win,3,T1053,T1053.005,no,3,2e5eac3e-327b-4a88-a0c0-c4057039a8dd,Scheduled task Remote,"sysmon,security",no,no,kept,exit code 1
+win,3,T1053,T1053.005,no,4,af9fd58f-c4ac-4bf2-a9ba-224b71ff25fd,Powershell Cmdlet Scheduled Task,"sysmon,security",no,yes,kept,
+win,3,T1053,T1053.005,no,5,ecd3fa21-7792-41a2-8726-2c5c673414d3,Task Scheduler via VBA,"sysmon,security",no,,kept,filter: needs Microsoft Office
+win,3,T1053,T1053.005,no,6,e16b3b75-dc9e-4cde-a23d-dfa2d0507b3b,WMI Invoke-CimMethod Scheduled Task,"sysmon,security",no,yes,kept,
+win,4,T1055,T1055,no,1,1c91e740-1729-4329-b779-feba6e71d048,Shellcode execution via VBA,"sysmon,security",no,,kept,filter: needs Microsoft Office
+win,4,T1055,T1055,no,2,3203ad24-168e-4bec-be36-f79b13ef8a83,Remote Process Injection in LSASS via mimikatz,"sysmon,security",no,,kept,filter: needs a domain
+win,4,T1055,T1055,no,3,c6952f41-6cf0-450a-b352-2ca8dae7c178,Section View Injection,"sysmon,security",no,yes,kept,
+win,4,T1055,T1055,no,4,49543237-25db-497b-90df-d0a0a6e8fe2c,Dirty Vanity process Injection,"sysmon,security",no,yes,kept,
+win,4,T1055,T1055,no,5,0128e48e-8c1a-433a-a11a-a5387384f1e1,Read-Write-Execute process Injection,"sysmon,security",no,yes,kept,
+win,4,T1055,T1055,no,6,2315ce15-38b6-46ac-a3eb-5e21abef2545,Process Injection with Go using UuidFromStringA WinAPI,"sysmon,security",no,yes,kept,
+win,4,T1055,T1055,no,7,7362ecef-6461-402e-8716-7410e1566400,Process Injection with Go using EtwpCreateEtwThread WinAPI,"sysmon,security",no,yes,kept,
+win,5,T1218,T1218,no,1,c426dacf-575d-4937-8611-a148a86a5e61,mavinject - Inject DLL into running process,"sysmon,security",no,no,kept,exit code 1
+win,5,T1218,T1218,no,2,ad2c17ed-f626-4061-b21e-b9804a6f3655,Register-CimProvider - Execute evil dll,"sysmon,security",no,no,kept,exit code -2147217400
+win,5,T1218,T1218,no,3,54ad7d5a-a1b5-472c-b6c4-f8090fb2daef,InfDefaultInstall.exe .inf Execution,"sysmon,security",no,no,kept,exit code -1
+win,5,T1218,T1218,no,4,db020456-125b-4c8b-a4a7-487df8afb5a2,ProtocolHandler.exe Downloaded a Suspicious File,"sysmon,security",no,no,kept,exit code 1
+win,5,T1218,T1218,no,5,7cbb0f26-a4c1-4f77-b180-a009aa05637e,Microsoft.Workflow.Compiler.exe Payload Execution,"sysmon,security",no,yes,kept,
+win,6,T1574,T1574.001,no,1,8549ad4b-b5df-4a2d-a3d7-2aee9e7052a3,DLL Search Order Hijacking - amsi.dll,"sysmon,security",no,yes,kept,
+win,6,T1574,T1574.001,no,2,46ed938b-c617-429a-88dc-d49b5c9ffedb,Phantom Dll Hijacking - WinAppXRT.dll,"sysmon,security",no,yes,kept,
+win,6,T1574,T1574.001,no,3,5898902d-c5ad-479a-8545-6f5ab3cfc87f,Phantom Dll Hijacking - ualapi.dll,"sysmon,security",no,yes,kept,
+win,6,T1574,T1574.001,no,4,65526037-7079-44a9-bda1-2cb624838040,DLL Side-Loading using the Notepad++ GUP.exe binary,"sysmon,security",no,no,kept,exit code -1073741515
+win,6,T1574,T1574.001,no,5,d322cdd7-7d60-46e3-9111-648848da7c02,DLL Side-Loading using the dotnet startup hook environment variable,"sysmon,security",no,yes,kept,
+win,7,T1562,T1685,no,1,40075d5f-3a70-4c66-9125-f72bee87247d,Windows Disable LSA Protection,"sysmon,security",no,yes,kept,
+win,7,T1562,T1685,no,14,811b3e76-c41b-430c-ac0d-e2380bfaa164,Unload Sysmon Filter Driver,"sysmon,security",no,yes,kept,
+win,7,T1562,T1685,no,15,a316fb2e-5344-470d-91c1-23e15c374edc,Uninstall Sysmon,"sysmon,security",no,no,kept,exit code 1
+win,7,T1562,T1685,no,16,695eed40-e949-40e5-b306-b4031e4154bd,AMSI Bypass - AMSI InitFailed,"sysmon,security",no,no,kept,never ran
+win,7,T1562,T1685,no,17,13f09b91-c953-438e-845b-b585e51cac9b,AMSI Bypass - Remove AMSI Provider Reg Key,"sysmon,security",no,yes,kept,
+win,8,T1543,T1543.003,no,1,ed366cde-7d12-49df-a833-671904770b9f,Modify Fax service to run PowerShell,"sysmon,security",no,no,kept,exit code 1060
+win,8,T1543,T1543.003,no,2,981e2942-e433-44e9-afc1-8c957a1496b6,Service Installation CMD,"sysmon,security",no,yes,kept,
+win,8,T1543,T1543.003,no,3,491a4af6-a521-4b74-b23b-f7b3f1ee9e77,Service Installation PowerShell,"sysmon,security",no,yes,kept,
+win,8,T1543,T1543.003,no,4,ef0581fd-528e-4662-87bc-4c2affb86940,TinyTurla backdoor service w64time,"sysmon,security",no,yes,kept,
+win,8,T1543,T1543.003,no,5,fb4151a2-db33-4f8c-b7f8-78ea8790f961,Remote Service Installation CMD,"sysmon,security",no,yes,kept,
+win,9,T1036,T1036.003,no,1,5ba5a3d1-cf3c-4499-968a-a93155d1f717,Masquerading as Windows LSASS process,"sysmon,security",no,yes,kept,
+win,9,T1036,T1036.003,no,3,3a2a578b-0a01-46e4-92e3-62e2859b42f0,Masquerading - cscript.exe running as notepad.exe,"sysmon,security",no,no,kept,exit code 1
+win,9,T1036,T1036.003,no,4,24136435-c91a-4ede-9da1-8b284a1c1a23,Masquerading - wscript.exe running as svchost.exe,"sysmon,security",no,yes,kept,
+win,9,T1036,T1036.003,no,5,ac9d0fc3-8aa8-4ab5-b11f-682cd63b40aa,Masquerading - powershell.exe running as taskhostw.exe,"sysmon,security",no,yes,kept,
+win,9,T1036,T1036.003,no,6,bc15c13f-d121-4b1f-8c7d-28d95854d086,Masquerading - non-windows exe running as windows exe,"sysmon,security",no,no,kept,exit code -2146233079
+win,10,T1112,T1112,no,1,1324796b-d0f6-455a-b4ae-21ffee6aa6b9,Modify Registry of Current User Profile - cmd,"sysmon,security",no,yes,reserve,
+win,10,T1112,T1112,no,2,282f929a-6bc5-42b8-bd93-960c3ba35afe,Modify Registry of Local Machine - cmd,"sysmon,security",no,yes,reserve,
+win,10,T1112,T1112,no,3,c0413fb5-33e2-40b7-9b6f-60b29f4a7a18,Modify registry to store logon credentials,"sysmon,security",no,yes,reserve,
+win,10,T1112,T1112,no,4,68254a85-aa42-4312-a695-38b7276307f8,Use Powershell to Modify registry to store logon credentials,"sysmon,security",no,yes,reserve,
+win,10,T1112,T1112,no,5,cf447677-5a4e-4937-a82c-e47d254afd57,Add domain to Trusted sites Zone,"sysmon,security",no,yes,reserve,
+win,11,T1095,T1095,no,1,0268e63c-e244-42db-bef7-72a9e59fc1fc,ICMP C2,"sysmon,security",no,yes,reserve,
+win,11,T1095,T1095,no,2,bcf0d1c1-3f6a-4847-b1c9-7ed4ea321f37,Netcat C2,"sysmon,security",no,yes,reserve,
+win,11,T1095,T1095,no,3,3e0e0e7f-6aa2-4a61-b61d-526c2cc9330e,Powercat C2,"sysmon,security",no,yes,reserve,
+win,11,T1095,T1095,no,5,b2858526-001a-4b94-8036-d18dab2898a6,Turla Topinambour TCP Callback via Inline .NET,"sysmon,security",no,yes,reserve,
+win,12,T1090,T1090.003,no,1,14d55ca0-920e-4b44-8425-37eedd72b173,Psiphon,"sysmon,security",no,no,reserve,exit code -1
+win,12,T1090,T1090.003,no,2,7b9d85e5-c4ce-4434-8060-d3de83595e69,Tor Proxy Usage - Windows,"sysmon,security",no,yes,reserve,
+win,13,T1027,T1027.009,no,1,09b8f49c-58b8-49f4-bec7-d80d9163fb5c,Embed Simulated Payload Overlay in Carrier Executable,"sysmon,security",no,yes,reserve,
+win,13,T1027,T1027.009,no,2,4f37ebea-bfaa-41c7-97bd-08bba0b8855d,Embed Simulated Payload Data in Carrier Image File,"sysmon,security",no,yes,reserve,
+win,13,T1027,T1027.009,no,3,53b9902a-5ba5-4217-93e7-5d5571d163b4,Embed Simulated Payload Data in Carrier PDF File,"sysmon,security",no,yes,reserve,
+win,13,T1027,T1027.009,no,4,1920a80e-7376-4d9f-afe9-1c7f8b0882ba,Embed Base64 Payload String in INI Configuration File,"sysmon,security",no,yes,reserve,
+win,13,T1027,T1027.009,no,5,025544b0-07ab-4fa3-97b3-17da2343a5eb,Embed Base64 Payload String in JSON Configuration File,"sysmon,security",no,yes,reserve,
+win,14,T1564,T1564.001,no,3,f70974c8-c094-4574-b542-2c545af95a32,Create Windows System File with Attrib,"sysmon,security",no,yes,reserve,
+win,14,T1564,T1564.001,no,4,dadb792e-4358-4d8d-9207-b771faa0daa5,Create Windows Hidden File with Attrib,"sysmon,security",no,yes,reserve,
+win,14,T1564,T1564.001,no,8,f650456b-bd49-4bc1-ae9d-271b5b9581e7,Hide Files Through Registry,"sysmon,security",no,yes,reserve,
+win,14,T1564,T1564.001,no,9,7f66d539-4fbe-4cfa-9a56-4a2bf660c58a,Create Windows Hidden File with powershell,"sysmon,security",no,yes,reserve,
+win,14,T1564,T1564.001,no,10,d380c318-0b34-45cb-9dad-828c11891e43,Create Windows System File with powershell,"sysmon,security",no,yes,reserve,
+win,15,T1105,T1105,no,7,dd3b61dd-7bbc-48cd-ab51-49ad1a776df0,certutil download (urlcache),"sysmon,security",no,no,reserve,never ran
+win,15,T1105,T1105,no,8,ffd492e3-0455-4518-9fb1-46527c9f241b,certutil download (verifyctl),"sysmon,security",no,no,reserve,never ran
+win,15,T1105,T1105,no,9,a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b,Windows - BITSAdmin BITS Download,"sysmon,security",no,no,reserve,exit code hang
+win,15,T1105,T1105,no,10,42dc4460-9aa6-45d3-b1a6-3955d34e1fe8,Windows - PowerShell Download,"sysmon,security",no,yes,reserve,
+win,15,T1105,T1105,no,11,2ca61766-b456-4fcf-a35a-1233685e1cad,OSTAP Worming Activity,"sysmon,security",no,yes,reserve,
+win,16,T1569,T1569.002,no,1,2382dee2-a75f-49aa-9378-f52df6ed3fb1,Execute a Command as a Service,"sysmon,security",no,yes,reserve,
+win,16,T1569,T1569.002,no,2,873106b7-cfed-454b-8680-fa9f6400431c,Use PsExec to execute a command on a remote host,"sysmon,security",no,no,reserve,exit code 1
+win,16,T1569,T1569.002,no,4,31eb7828-97d7-4067-9c1e-c6feb85edc4b,BlackCat pre-encryption cmds with Lateral Movement,"sysmon,security",no,yes,reserve,
+win,16,T1569,T1569.002,no,5,a5d8cdeb-be90-43a9-8b26-cc618deac1e0,Use RemCom to execute a command on a remote host,"sysmon,security",no,yes,reserve,
+win,16,T1569,T1569.002,no,6,b8db787e-dbea-493c-96cb-9272296ddc49,Snake Malware Service Create,"sysmon,security",no,yes,reserve,
+lin,1,T1059,T1059.004,no,1,7e7ac3ed-f795-4fa5-b711-09d6fbe9b873,Create and Execute Bash Shell Script,auditd,no,no,kept,exit code 2
+lin,1,T1059,T1059.004,no,2,d0c88567-803d-4dca-99b4-7ce65e7b257c,Command-Line Interface,auditd,no,yes,kept,
+lin,1,T1059,T1059.004,no,3,46274fc6-08a7-4956-861b-24cbbaa0503c,Harvest SUID executable files,auditd,no,yes,kept,
+lin,1,T1059,T1059.004,no,4,a2b35a63-9df1-4806-9a4d-5fe0500845f2,LinEnum tool execution,auditd,no,yes,kept,
+lin,1,T1059,T1059.004,no,5,8cd1947b-4a54-41fb-b5ea-07d0ace04f81,New script file in the tmp directory,auditd,no,yes,kept,
+lin,2,T1053,T1053.003,no,1,435057fb-74b1-410e-9403-d81baf194f75,Cron - Replace crontab with referenced file,auditd,no,yes,kept,
+lin,2,T1053,T1053.003,no,2,b7d42afa-9086-4c8a-b7b0-8ea3faa6ebb0,Cron - Add script to all cron subfolders,auditd,no,yes,kept,
+lin,2,T1053,T1053.003,no,3,078e69eb-d9fb-450e-b9d0-2e118217c846,Cron - Add script to /etc/cron.d folder,auditd,no,yes,kept,
+lin,2,T1053,T1053.003,no,4,2d943c18-e74a-44bf-936f-25ade6cccab4,Cron - Add script to /var/spool/cron/crontabs/ folder,auditd,no,yes,kept,
+lin,3,T1055,T1055.009,no,1,50859b3b-b088-4c7b-973d-03a0365a9bf9,Inplace Instruction Overwrite,auditd,no,no,kept,exit code 1
+lin,3,T1055,T1055.009,no,2,3f452c87-25b5-47c0-81d8-01908df1b927,Instruction Overwrite Jump,auditd,no,no,kept,exit code 1
+lin,3,T1055,T1055.009,no,3,4383bbd3-aa6c-49fd-a1a9-cf112c95982c,GOT Injection,auditd,no,no,kept,exit code 1
+lin,3,T1055,T1055.009,no,4,5fabf878-7dd4-48d3-9995-408fac68e166,Return Address Overwrite,auditd,no,no,kept,exit code 1
+lin,3,T1055,T1055.009,no,5,3d9e332e-60c9-407a-af4c-a9ae43c4f1d0,ROP chain Mprotect Return Address Overwrite,auditd,no,yes,kept,
+lin,4,T1574,T1574.006,no,1,39cb0e67-dd0d-4b74-a74b-c072db7ae991,Shared Library Injection via /etc/ld.so.preload,auditd,no,no,reserve,cleanup failed
+lin,4,T1574,T1574.006,no,2,bc219ff7-789f-4d51-9142-ecae3397deae,Shared Library Injection via LD_PRELOAD,auditd,no,yes,reserve,
+lin,5,T1562,T1685,no,2,c3a377f9-1203-4454-aa35-9d391d34768f,Disable journal logging via systemctl utility,auditd,no,yes,reserve,
+lin,5,T1562,T1685,no,3,12e5551c-8d5c-408e-b3e4-63f53b03379f,Disable journal logging via sed utility,auditd,no,yes,reserve,
+lin,5,T1562,T1685,no,4,4ce786f8-e601-44b5-bfae-9ebb15a7d1c8,Disable syslog,auditd,no,yes,reserve,
+lin,5,T1562,T1685,no,5,db9de996-441e-4ae0-947b-61b6871e2fdf,Disable syslog (freebsd),auditd,no,,reserve,filter: wrong Linux distribution
+lin,5,T1562,T1685,no,6,ae8943f7-0f8d-44de-962d-fbc2e2f03eb8,Disable Cb Response,auditd,no,no,reserve,exit code 2
+lin,5,T1562,T1685,no,7,fc225f36-9279-4c39-b3f9-5141ab74f8d8,Disable SELinux,auditd,no,no,reserve,exit code 1
+lin,6,T1543,T1543.002,no,1,d9e4f24f-aa67-4c6e-bcbf-85622b697a7c,Create Systemd Service,auditd,no,yes,reserve,
+lin,6,T1543,T1543.002,no,2,760fe8d2-79d9-494f-905e-a239a3df86f6,Create SysV Service,auditd,no,no,reserve,exit code 5
+lin,6,T1543,T1543.002,no,3,c35ac4a8-19de-43af-b9f8-755da7e89c89,"Create Systemd Service file,  Enable the service , Modify and Reload the service.",auditd,no,no,reserve,exit code 5
+lin,6,T1543,T1543.002,no,4,a29738b0-0e14-488c-984f-6a851fcdbcfe,TeamPCP Aqua Trivy Persistence,auditd,no,yes,reserve,
+lin,7,T1036,T1036.004,no,3,f0e3aaea-5cd9-4db6-a077-631dd19b27a8,linux rename /proc/pid/comm using prctl,auditd,no,yes,reserve,
+lin,7,T1036,T1036.004,no,4,ad4b73c2-d6e2-4d8b-9868-4c6f55906e01,Hiding a malicious process with bind mounts,auditd,no,yes,reserve,
+lin,8,T1090,T1090.001,no,1,0ac21132-4485-4212-a681-349e8a6637cd,Connection Proxy,auditd,no,no,dropped,exit code 7
+lin,9,T1027,T1027.004,no,3,d0377aa6-850a-42b2-95f0-de558d80be57,C compile,auditd,no,yes,reserve,
+lin,9,T1027,T1027.004,no,4,da97bb11-d6d0-4fc1-b445-e443d1346efe,CC compile,auditd,no,yes,reserve,
+lin,9,T1027,T1027.004,no,5,78bd3fa7-773c-449e-a978-dc1f1500bc52,Go compile,auditd,no,yes,reserve,
+win,,,T1685.005,yes,1,e6abb60e-26b8-41da-8aae-0c35174b0967,Clear Logs,"sysmon,security",yes,yes,kept,
+win,,,T1685.005,yes,2,b13e9306-3351-4b4b-a6e8-477358b0b498,Delete System Logs Using Clear-EventLog,"sysmon,security",yes,yes,kept,
+win,,,T1685.005,yes,3,1b682d84-f075-4f93-9a89-8a8de19ffd6e,Clear Event Logs via VBA,"sysmon,security",yes,,kept,filter: needs Microsoft Office
+win,,,T1685.005,yes,4,83dac837-5685-45ed-b10b-9f047572100b,BlackCat Ransomware Full Log Clear,"sysmon,security",yes,yes,kept,
+lin,,,T1110.001,yes,5,ba1bf0b6-f32b-4db0-b7cc-d78cacc76700,SUDO Brute Force - Debian,auditd,yes,yes,kept,
+lin,,,T1110.001,yes,6,4097bc00-5eeb-4d56-aaf9-287d60351d95,SUDO Brute Force - Redhat,auditd,yes,,kept,filter: wrong Linux distribution
+lin,,,T1110.001,yes,7,abcde488-e083-4ee7-bc85-a5684edd7541,SUDO Brute Force - FreeBSD,auditd,yes,,kept,filter: wrong Linux distribution

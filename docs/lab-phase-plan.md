@@ -162,6 +162,14 @@ Status 2026-12-11: selection rule fixed (D18) and built: `lab/build_attack_matri
 the run list `lab/atomic/w6-runnability.csv` (111 tests). Steps for the VM check:
 `lab/atomic/README.md` section 5.
 
+Checkpoint W6 met 2026-12-11: 74 of 111 tests ran (37 failed, 7 filtered). Kept 12 techniques
+(`technique_status` in `lab/attack-matrix.csv`): win T1053.005, T1055, T1218, T1574.001, T1685,
+T1543.003, T1036.003 + forced T1685.005; lin T1059.004, T1053.003, T1055.009 + forced
+T1110.001. 12 reserve. Dropped: win T1059.001 and T1047 (ranks 1-2; wmic removed in Windows 11
+26H2, PowerShell tests blocked or need internet), lin T1090.001. Runs `w6-run-win`,
+`w6-run-win-c`, `w6-run-lin`, `w6-run-lin-b` plus `lab/atomic/w6-corrections.csv` (friction
+6.2-6.6).
+
 **W7 (Dec 14-20): dev / held-out split, `ready` snapshots**
 
 | Who | Step |

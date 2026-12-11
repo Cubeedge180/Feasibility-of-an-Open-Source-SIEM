@@ -207,3 +207,10 @@ def test_main_writes_matrix_and_run_list(tmp_path):
     got = list(csv.DictReader(matrix.open()))
     assert got[0]["log_source"] == "sysmon,security"
     assert got[0]["playbook"] == "no"
+
+
+def test_later_results_win_so_reruns_and_corrections_override():
+    rows = [_row("A", "lin", 1, "a1")]
+    results = [_gt("a1", exit_code="1"), _gt("a1"), _gt("a1", cleanup="false")]
+    out = apply_results(rows, results, {"win": 0, "lin": 1})
+    assert (out[0]["drop_reason"], out[0]["technique_status"]) == ("cleanup failed", "dropped")

@@ -187,12 +187,18 @@ IWR "$base/atomic/w6-runnability.csv" -OutFile w6-runnability.csv -UseBasicParsi
 ```
 
 Kali only: W5 installed the atomics with `-NoPayloads`; add the payloads at the same SHA
-(section 4): `Install-AtomicsFolder -Branch '<atomics-sha>' -Force`.
+(section 4). `Install-AtomicsFolder` exists only after loading Atomic's installer script:
+
+```powershell
+IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+Install-AtomicsFolder -Branch '<atomics-sha>' -Force
+```
 
 **5. Prerequisites, internet still on.** `$ep` is `win` or `lin`:
 
 ```powershell
 $ep = 'win'
+Set-ExecutionPolicy -Scope Process Bypass -Force   # Windows: per window, else Import-Module fails
 Import-Module invoke-atomicredteam
 Import-Csv w6-runnability.csv | Where-Object endpoint -eq $ep | ForEach-Object {
     Invoke-AtomicTest $_.technique -TestGuids $_.test_guid -GetPrereqs }
@@ -209,10 +215,10 @@ Kali: `ip route del default`. Check: `Test-NetConnection github.com -Port 443` (
 **7. Run.** About 80 tests on Windows and 30 on Kali, 1-3 minutes each:
 
 ```powershell
-./run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-win -Endpoint win -GapSeconds 10
+powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-win -Endpoint win -GapSeconds 10
 ```
 
-(`-RunId w6-run-lin -Endpoint lin` on Kali.) If the VM hangs, reboots or the script dies
+On Kali, in `sudo pwsh`: `./run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-lin -Endpoint lin -GapSeconds 10`. If the VM hangs, reboots or the script dies
 part-way, the rows already written stay valid. Note which test it was on (friction log), start
 the VM again (Defender check, step 3), and continue with the remaining tests under a new
 RunId, for example `w6-run-win-b`, with a CSV that holds only the rows not yet in
@@ -227,8 +233,20 @@ agents. Delete snapshot `pre-w6` only after W7's `ready` exists.
 **10. Mark kept and dropped** (Claude can do this from the copied files):
 
 ```bash
-python -m lab.build_attack_matrix keep eval/results/w6-run-*/ground-truth.csv
+python -m lab.build_attack_matrix keep eval/results/w6-run-win/ground-truth.csv \
+    eval/results/w6-run-lin/ground-truth.csv eval/results/w6-run-lin-b/ground-truth.csv \
+    lab/atomic/w6-corrections.csv
 ```
+
+Files are read in the order given and a later row for the same test wins, so a re-run goes
+after the run it repeats and `w6-corrections.csv` (hand corrections with evidence) goes last.
+`Invoke-AtomicTest -Cleanup` does not report a failing cleanup command, so `cleanup_ok` can say
+`true` when the console shows the cleanup failed; such cases go in `w6-corrections.csv`.
+
+2026-12-11: on Kali, T1574.006-1 left `/etc/ld.so.preload` behind (its `sudo` cleanup failed),
+so every later Kali test ran with Atomic's preload library loaded. The 17 Kali tests from
+T1574.006-2 on are re-run on a reverted VM with `lab/atomic/w6-runnability-lin-b.csv`
+(RunId `w6-run-lin-b`).
 
 Checkpoint W6: about 12 kept techniques (`technique_status` = kept), dropped tests and
 techniques listed with their reason. Add every snag to `docs/thesis/setup-friction-log.md`
