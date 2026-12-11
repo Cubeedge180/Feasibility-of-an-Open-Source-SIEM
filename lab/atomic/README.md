@@ -198,6 +198,7 @@ Install-AtomicsFolder -Branch '<atomics-sha>' -Force
 
 ```powershell
 $ep = 'win'
+Set-ExecutionPolicy -Scope Process Bypass -Force   # Windows: per window, else Import-Module fails
 Import-Module invoke-atomicredteam
 Import-Csv w6-runnability.csv | Where-Object endpoint -eq $ep | ForEach-Object {
     Invoke-AtomicTest $_.technique -TestGuids $_.test_guid -GetPrereqs }
@@ -214,10 +215,10 @@ Kali: `ip route del default`. Check: `Test-NetConnection github.com -Port 443` (
 **7. Run.** About 80 tests on Windows and 30 on Kali, 1-3 minutes each:
 
 ```powershell
-./run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-win -Endpoint win -GapSeconds 10
+powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-win -Endpoint win -GapSeconds 10
 ```
 
-(`-RunId w6-run-lin -Endpoint lin` on Kali.) If the VM hangs, reboots or the script dies
+On Kali, in `sudo pwsh`: `./run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-lin -Endpoint lin -GapSeconds 10`. If the VM hangs, reboots or the script dies
 part-way, the rows already written stay valid. Note which test it was on (friction log), start
 the VM again (Defender check, step 3), and continue with the remaining tests under a new
 RunId, for example `w6-run-win-b`, with a CSV that holds only the rows not yet in
