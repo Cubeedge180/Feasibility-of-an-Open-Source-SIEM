@@ -1,2 +1,3 @@
 test_guid,exit_code,cleanup_ok,note
 39cb0e67-dd0d-4b74-a74b-c072db7ae991,0,false,"T1574.006-1 cleanup ran 'sudo rm /etc/ld.so.preload' which failed ('sudo: account validation failure'); Invoke-AtomicTest -Cleanup does not report this, so ground-truth.csv says true. Console log of w6-run-lin, 2026-12-11. Later lin tests re-run on a reverted VM (w6-run-lin-b)."
+a1921cd3-9a2d-47d5-a891-f1d0f2a7a31b,hang,true,"T1105-9 Windows - BITSAdmin BITS Download hung offline twice (w6-run-win, w6-run-win-b); Invoke-AtomicTest -TimeoutSeconds 120 did not stop it; stopped with Ctrl+C, so no ground-truth row. 2026-12-11."
