@@ -150,3 +150,87 @@ the thesis, not something to fix in the matcher.
 | Invoke-AtomicRedTeam module | 2.1.0 (PSGallery, both VMs) |
 | atomic-red-team commit | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6`, installed 2026-12-10 on both VMs |
 | ATT&CK map | `eval/attack_v19_map.csv` from ATT&CK 19.2 (`python -m eval.build_attack_map`) |
+| Technique ranking | `lab/data/ctid-prevalence.csv`: parent techniques of MITRE CTID [top-attack-techniques](https://github.com/center-for-threat-informed-defense/top-attack-techniques) `src/data/Techniques.json` at commit `87cc589ee9b65afc1a333631ccb22ddd29ded80c` (2025-05-28) |
+
+## 5. W6 runnability check (no SIEM looking)
+
+Which techniques are candidates, and why, is fixed by a rule (D18), not by hand:
+`python -m lab.build_attack_matrix select <atomics folder>` wrote `lab/attack-matrix.csv`
+(one row per test, filtered ones with their reason) and the run list
+`lab/atomic/w6-runnability.csv`. This step only finds out which tests execute on the Arm
+VMs. No detection result is looked at, so it is not tuning.
+
+Many tests are destructive (uninstall Sysmon, disable LSA protection, AMSI bypass). Every
+step below runs on a throw-away state and both VMs are reverted afterwards.
+
+**0. Mac:** both SIEMs down: `docker compose down` in the repo, `docker compose -p single-node down`.
+
+**1. Snapshot `pre-w6`.** Windows first, as Administrator, undo the W5 leftover so the snapshot
+is clean: `Set-Service fluent-bit -StartupType Automatic`. Shut down both VMs, take UTM
+snapshot `pre-w6` of each, start them again.
+
+**2. Stop the agents** so no event is buffered and sent to a SIEM later.
+Windows: `Stop-Service fluent-bit, WazuhSvc`. Kali: `sudo systemctl stop fluent-bit wazuh-agent`.
+
+**3. Windows only: Defender off.** Windows Security, Virus & threat protection settings:
+Tamper Protection off, then Real-time protection off. Check in PowerShell:
+`(Get-MpComputerStatus).RealTimeProtectionEnabled` must print `False` (it turns itself back on
+after a reboot, so check again if the VM restarted).
+
+**4. Get the files and the payloads (internet on).** On both VMs, in the folder with
+`run_atomic.ps1` (Kali: in `sudo pwsh`; replace `<branch>` with `main` once merged):
+
+```powershell
+$base = 'https://raw.githubusercontent.com/Cubeedge180/Feasibility-of-an-Open-Source-SIEM/<branch>/lab'
+IWR "$base/run_atomic.ps1" -OutFile run_atomic.ps1 -UseBasicParsing
+IWR "$base/atomic/w6-runnability.csv" -OutFile w6-runnability.csv -UseBasicParsing
+```
+
+Kali only: W5 installed the atomics with `-NoPayloads`; add the payloads at the same SHA
+(section 4): `Install-AtomicsFolder -Branch '<atomics-sha>' -Force`.
+
+**5. Prerequisites, internet still on.** `$ep` is `win` or `lin`:
+
+```powershell
+$ep = 'win'
+Import-Module invoke-atomicredteam
+Import-Csv w6-runnability.csv | Where-Object endpoint -eq $ep | ForEach-Object {
+    Invoke-AtomicTest $_.technique -TestGuids $_.test_guid -GetPrereqs }
+```
+
+Some prerequisites will fail (x64-only tools, dead links). Do not fix them: the test then
+fails in step 7 and is dropped with its exit code. That is the finding.
+
+**6. Internet off** (the final runs are offline from `ready`, so the check is too).
+Windows: `Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Remove-NetRoute -Confirm:$false`.
+Kali: `ip route del default`. Check: `Test-NetConnection github.com -Port 443` (Windows) or
+`curl -m 5 https://github.com` (Kali) must fail. The revert in step 9 brings the route back.
+
+**7. Run.** About 80 tests on Windows and 30 on Kali, 1-3 minutes each:
+
+```powershell
+./run_atomic.ps1 -Tests w6-runnability.csv -RunId w6-run-win -Endpoint win -GapSeconds 10
+```
+
+(`-RunId w6-run-lin -Endpoint lin` on Kali.) If the VM hangs, reboots or the script dies
+part-way, the rows already written stay valid. Note which test it was on (friction log), start
+the VM again (Defender check, step 3), and continue with the remaining tests under a new
+RunId, for example `w6-run-win-b`, with a CSV that holds only the rows not yet in
+`results/w6-run-win/ground-truth.csv`.
+
+**8. Copy the results to the Mac:** each `results/<RunId>/ground-truth.csv` and
+`atomic-execution-log.csv` into `eval/results/<RunId>/` (no IPs in either).
+
+**9. Revert both VMs to `pre-w6`.** This brings back Sysmon, Defender, the route and the
+agents. Delete snapshot `pre-w6` only after W7's `ready` exists.
+
+**10. Mark kept and dropped** (Claude can do this from the copied files):
+
+```bash
+python -m lab.build_attack_matrix keep eval/results/w6-run-*/ground-truth.csv
+```
+
+Checkpoint W6: about 12 kept techniques (`technique_status` = kept), dropped tests and
+techniques listed with their reason. Add every snag to `docs/thesis/setup-friction-log.md`
+(week 6).
+
