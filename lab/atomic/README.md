@@ -187,7 +187,12 @@ IWR "$base/atomic/w6-runnability.csv" -OutFile w6-runnability.csv -UseBasicParsi
 ```
 
 Kali only: W5 installed the atomics with `-NoPayloads`; add the payloads at the same SHA
-(section 4): `Install-AtomicsFolder -Branch '<atomics-sha>' -Force`.
+(section 4). `Install-AtomicsFolder` exists only after loading Atomic's installer script:
+
+```powershell
+IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1' -UseBasicParsing)
+Install-AtomicsFolder -Branch '<atomics-sha>' -Force
+```
 
 **5. Prerequisites, internet still on.** `$ep` is `win` or `lin`:
 
