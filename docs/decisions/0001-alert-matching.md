@@ -43,6 +43,16 @@ technique (T1070 for a T1685.005 test), because that tag was correct in the ATT&
 Wazuh ships; rejecting it would measure taxonomy lag, not detection. Decided by Lucian before
 any measured run.
 
+## Amendment D19 (2026-12-14)
+
+W6 kept both T1685 and its sub-technique T1685.005 on win. Under rule 3 a generic T1685 alert
+(for example a Wazuh rule tagged T1562.001, mapped to T1685) would also count for a log-clear
+test, giving one alert credit in two techniques. Rule 3's parent credit, including D17's parent
+of an old id, now skips any parent that is itself a kept technique on the same endpoint
+(`lab/attack-matrix.csv`): such alerts belong to that parent's own tests. Parents kept on the
+other endpoint still count (T1055 is kept on win, so a Kali T1055 alert still counts for a
+T1055.009 test). Decided by Lucian before any measured run.
+
 ## Alternatives considered
 
 - 15 min gap so windows cannot overlap: no tie rule needed, but a 25-test pass takes ~6 h.
