@@ -137,4 +137,4 @@ three wrong passwords gave 5404 (level 10).
 
 | # | Date | Symptom | Cause | Fix | Time lost | Criterion | Status |
 |---|------|---------|-------|-----|-----------|-----------|--------|
-| 7.1 | 12-12 | Windows VM ran out of disk space. | Not recorded; likely Atomic prerequisites, Windows updates and W6 runs filling the VM disk. | Resized in UTM: +10 GB disk, and 4 CPU (was 2). About 1 GB free afterwards, so more space may be needed before `ready`. | n/r | Lab (endpoint sizing; Mac CPU budget now 10 of 12) | Reconstructed |
+| 7.1 | 12-12 | Windows VM ran out of disk space. | Not recorded; likely Atomic prerequisites, Windows updates and W6 runs filling the VM disk. | Resized in UTM: +10 GB disk, and 4 CPU (was 2). C: could not be extended into the new space (12-14), so Lucian created volume D: (19.9 GB) and lab files go there; C: 8.63 GB free of 48.9 GB after cleanup. Atomic stays on C:. | n/r | Lab (endpoint sizing; Mac CPU budget now 10 of 12) | Confirmed (screenshot 12-14) |

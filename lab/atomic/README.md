@@ -264,9 +264,12 @@ from the same state (D9).
 
 **1. Start from the current VMs** (reverted to `pre-w6` after W6). Windows first:
 
-- **Disk:** `Get-PSDrive C` must show at least 10 GB free (it ran full on 12-12, friction 7.1).
-  If not: `cleanmgr /sageset:1` then `cleanmgr /sagerun:1` (tick Windows Update Cleanup), or grow
-  the disk in UTM and extend C: in Disk Management. Note the free space before and after.
+- **Disk:** C: ran full on 12-12 and cannot be extended, so the added space is a second volume
+  D: (friction 7.1). Lab files go on D: from now on: work in `D:\lab` (`run_atomic.ps1`, the
+  run list, and `results\<RunId>` are written to the current folder). Atomic itself stays in
+  `C:\AtomicRedTeam`, where W6 checked the tests, because moving it changes test paths.
+  `Get-PSDrive C` should still show at least 5 GB free for prerequisites; if not, run
+  `cleanmgr /sageset:1` then `cleanmgr /sagerun:1` (tick Windows Update Cleanup).
 - **Windows Update:** Settings > Windows Update > Pause updates (friction 6.5). With the
   internet off in `ready` nothing can download later anyway.
 - **Defender:** Tamper Protection and Real-time protection off and checked, as in section 5
@@ -283,7 +286,8 @@ Disable-ScheduledTask -TaskName 'SIEM agent restart on log clear'   # it would s
 
 Kali: `sudo systemctl disable --now fluent-bit wazuh-agent`.
 
-**3. Files (internet on).** In the folder with `run_atomic.ps1` (`<branch>` = `main` once merged):
+**3. Files (internet on).** Windows: `mkdir D:\lab; cd D:\lab`. Kali: the folder with
+`run_atomic.ps1`. `<branch>` = `main` once merged:
 
 ```powershell
 $base = 'https://raw.githubusercontent.com/Cubeedge180/Feasibility-of-an-Open-Source-SIEM/<branch>/lab'
