@@ -1,4 +1,4 @@
-# Atomic Red Team runs and alert matching (W5)
+# Atomic Red Team runs and alert matching (W5-W7)
 
 How attack runs are logged and scored: [ADR 0001](../../docs/decisions/0001-alert-matching.md)
 (decision-log D16). `<mac-ip>` is the Mac's UTM address from `lab-local/vms.md`. Never paste
@@ -252,3 +252,57 @@ Checkpoint W6: about 12 kept techniques (`technique_status` = kept), dropped tes
 techniques listed with their reason. Add every snag to `docs/thesis/setup-friction-log.md`
 (week 6).
 
+
+## 6. W7 snapshot `ready` (start state of every attack and benign run)
+
+The split is fixed (D19): `lab/attack-matrix.csv` column `set`, and the run list
+`lab/atomic/attack-run.csv` (37 kept tests that ran in W6: win 15 dev + 12 held-out, lin 5 +
+5). `ready` must hold everything those tests need, with the internet off, so every pass starts
+from the same state (D9).
+
+**0. Mac:** both SIEMs down, as in section 5 step 0.
+
+**1. Start from the current VMs** (reverted to `pre-w6` after W6). Windows first:
+
+- **Disk:** `Get-PSDrive C` must show at least 10 GB free (it ran full on 12-12, friction 7.1).
+  If not: `cleanmgr /sageset:1` then `cleanmgr /sagerun:1` (tick Windows Update Cleanup), or grow
+  the disk in UTM and extend C: in Disk Management. Note the free space before and after.
+- **Windows Update:** Settings > Windows Update > Pause updates (friction 6.5). With the
+  internet off in `ready` nothing can download later anyway.
+- **Defender:** Tamper Protection and Real-time protection off and checked, as in section 5
+  step 3 (lab-only, stated in the limitations).
+
+**2. Agents installed but stopped and on Manual** (Q6), so each pass starts only its own SIEM's
+agent and nothing is buffered for the other one. Windows, as Administrator:
+
+```powershell
+Set-Service fluent-bit -StartupType Manual; Set-Service WazuhSvc -StartupType Manual
+Stop-Service fluent-bit, WazuhSvc
+Disable-ScheduledTask -TaskName 'SIEM agent restart on log clear'   # it would start fluent-bit (D12)
+```
+
+Kali: `sudo systemctl disable --now fluent-bit wazuh-agent`.
+
+**3. Files (internet on).** In the folder with `run_atomic.ps1` (`<branch>` = `main` once merged):
+
+```powershell
+$base = 'https://raw.githubusercontent.com/Cubeedge180/Feasibility-of-an-Open-Source-SIEM/<branch>/lab'
+IWR "$base/run_atomic.ps1" -OutFile run_atomic.ps1 -UseBasicParsing
+IWR "$base/atomic/attack-run.csv" -OutFile attack-run.csv -UseBasicParsing
+```
+
+**4. Prerequisites (internet on).** As section 5 step 5, with `attack-run.csv`. Every test in
+the list got its prerequisites in W6, so a failure now is new: note it (friction log), do not fix.
+
+**5. Internet off**, as section 5 step 6, and check it fails.
+
+**6. Clocks:** `lab/check_clocks.md` on both VMs; note the offsets.
+
+**7. Shut down both VMs, take UTM snapshot `ready`.** Then delete `pre-w6`. Tell Claude: free
+disk on win (before/after), any prerequisite that failed, clock offsets.
+
+**Starting a pass from `ready`** (W9 onwards): revert, check Defender is still off and the
+route is still gone, then start only one agent. Prototype: `Start-Service fluent-bit;
+Enable-ScheduledTask -TaskName 'SIEM agent restart on log clear'` (Kali: `sudo systemctl start fluent-bit`). Wazuh: `Start-Service WazuhSvc` (Kali:
+`sudo systemctl start wazuh-agent`). Then `docker compose ps` and the events `last_seen` check
+before the first test.

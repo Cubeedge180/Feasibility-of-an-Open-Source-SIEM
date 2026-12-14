@@ -21,7 +21,8 @@ the top 7 win and top 3 lin runnable ones by rank; other runnable ones are reser
 Split (`split`, W7, D19): per endpoint, half the kept techniques go to `dev` and half to
 `held-out`. Forced techniques are always dev (rules or playbooks were already written for them);
 the other dev slots are drawn at random with SPLIT_SEED, the hash of the commit that fixed the
-kept list, so the seed was set before anyone could see a draw.
+kept list, so the seed was set before anyone could see a draw. It also writes the run list
+lab/atomic/attack-run.csv: every kept test that ran in W6, with its set.
 
     python -m lab.build_attack_matrix select ~/AtomicRedTeam/atomics
     python -m lab.build_attack_matrix keep results/w6-run-win/ground-truth.csv \
@@ -44,6 +45,7 @@ CTID_CSV = ROOT / "lab/data/ctid-prevalence.csv"
 V19_CSV = ROOT / "eval/attack_v19_map.csv"
 MATRIX_CSV = ROOT / "lab/attack-matrix.csv"
 RUNS_CSV = ROOT / "lab/atomic/w6-runnability.csv"
+ATTACK_RUN_CSV = ROOT / "lab/atomic/attack-run.csv"
 PLAYBOOKS = ROOT / "playbooks"
 
 PER_ENDPOINT = {"win": 16, "lin": 9}
@@ -277,7 +279,10 @@ def main(argv: list[str]) -> None:
         rows = apply_results(_read(MATRIX_CSV), results)
         _write(MATRIX_CSV, MATRIX_FIELDS, rows)
     elif argv == ["split"]:
-        _write(MATRIX_CSV, MATRIX_FIELDS, split(_read(MATRIX_CSV)))
+        rows = split(_read(MATRIX_CSV))
+        _write(MATRIX_CSV, MATRIX_FIELDS, rows)
+        runnable = [r for r in rows if r["set"] and r["test_runs"] == "yes"]
+        _write(ATTACK_RUN_CSV, ["technique", "test_guid", "endpoint", "set"], runnable)
     else:
         sys.exit(__doc__)
     rows = _read(MATRIX_CSV)

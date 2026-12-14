@@ -576,9 +576,9 @@
     "semantic_hash": "0ae48dad7b368f019604a576b56265bc"
   },
   "docs/lab-phase-plan.md": {
-    "mtime": 1797233913.5111463,
-    "seen": 1797233950.2095466,
-    "ast_hash": "9e8cb26cc69658754bedacf4d4b1c55e",
+    "mtime": 1797234075.4741569,
+    "seen": 1797234079.0687356,
+    "ast_hash": "5503b830086e695f3844a574882a55d3",
     "semantic_hash": ""
   },
   "docs/project/README.md": {
@@ -624,9 +624,9 @@
     "semantic_hash": "00bf1740ce80740e355debd7287e4a53"
   },
   "docs/thesis/decision-log.md": {
-    "mtime": 1797233913.5111463,
-    "seen": 1797233950.209554,
-    "ast_hash": "3aa695a69b24718d16419c7832ed5af4",
+    "mtime": 1797234075.4743915,
+    "seen": 1797234079.0687501,
+    "ast_hash": "8c69661045568d8d464d2bd86d02808d",
     "semantic_hash": ""
   },
   "docs/thesis/defendability-review.md": {
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1797233712.9326136,
-    "seen": 1797233950.2095623,
-    "ast_hash": "cf866cfa5988a521236f941b14731b2b",
+    "mtime": 1797234075.4735496,
+    "seen": 1797234079.068767,
+    "ast_hash": "68de488161ca41a1ea6e52f85dc48008",
     "semantic_hash": ""
   },
   "lab/build_attack_matrix.py": {
-    "mtime": 1797233913.5111463,
-    "seen": 1797233950.2094767,
-    "ast_hash": "83b7e676a36a37f9f0a8b16c2b213757",
+    "mtime": 1797234033.8628647,
+    "seen": 1797234079.0685697,
+    "ast_hash": "3cb0601418ed46a2eaeaf3521af5efeb",
     "semantic_hash": ""
   },
   "tests/test_build_attack_matrix.py": {
