@@ -2,7 +2,7 @@ import csv
 
 import pytest
 
-from lab.build_attack_matrix import apply_results, lab_impossible, load_atomics, select
+from lab.build_attack_matrix import apply_results, lab_impossible, load_atomics, select, split
 
 
 def _t(name, guid, platforms=("windows",), executor="powershell", description=""):
@@ -214,3 +214,42 @@ def test_later_results_win_so_reruns_and_corrections_override():
     results = [_gt("a1", exit_code="1"), _gt("a1"), _gt("a1", cleanup="false")]
     out = apply_results(rows, results, {"win": 0, "lin": 1})
     assert (out[0]["drop_reason"], out[0]["technique_status"]) == ("cleanup failed", "dropped")
+
+
+def _kept(endpoint, technique, forced="no", status="kept"):
+    return {
+        "endpoint": endpoint,
+        "technique": technique,
+        "forced": forced,
+        "technique_status": status,
+    }
+
+
+SPLIT_ROWS = (
+    [_kept("win", f"T10{i}") for i in range(7)]
+    + [_kept("win", "T1685.005", forced="yes")] * 2  # two test rows of one technique
+    + [_kept("lin", f"T20{i}") for i in range(3)]
+    + [_kept("lin", "T1110.001", forced="yes")]
+    + [_kept("win", "T1999", status="reserve"), _kept("lin", "T2999", status="dropped")]
+)
+
+
+def _sets(rows):
+    return {(r["endpoint"], r["technique"]): r["set"] for r in rows}
+
+
+def test_split_halves_each_endpoint_with_forced_in_dev():
+    sets = _sets(split([dict(r) for r in SPLIT_ROWS], seed="abc"))
+    assert sets[("win", "T1685.005")] == sets[("lin", "T1110.001")] == "dev"
+    for endpoint, half in (("win", 4), ("lin", 2)):
+        mine = [s for (e, _), s in sets.items() if e == endpoint and s]
+        assert mine.count("dev") == mine.count("held-out") == half
+    assert sets[("win", "T1999")] == sets[("lin", "T2999")] == ""
+
+
+def test_split_is_fixed_by_the_seed_not_by_row_order():
+    a = _sets(split([dict(r) for r in SPLIT_ROWS], seed="abc"))
+    b = _sets(split([dict(r) for r in reversed(SPLIT_ROWS)], seed="abc"))
+    assert a == b
+    others = [_sets(split([dict(r) for r in SPLIT_ROWS], seed=s)) for s in "defghij"]
+    assert any(o != a for o in others)

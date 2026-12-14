@@ -127,8 +127,11 @@ section 7 before `prereg-v1`.
 
 ### 4.2 Alert set and reference labels
 
-- Target 80 alerts from the lab: about 12 techniques × 5 variants from the
-  attack runs, plus about 20 false positives from the benign run.
+- Target 80 alerts from the lab: about 60 attack alerts from the 6
+  development-set techniques (about 10 variants each; a variant is a different
+  Atomic test, repeated when a technique has fewer, D18), plus about 20 false
+  positives from the benign run. Held-out techniques have no prototype rules
+  before the freeze, so they produce no alerts for this set (D19).
 - For each alert the author writes a reference label: what happened, correct
   severity, true or false positive, and the correct remediation steps.
 - Reference steps are written **independently of the playbooks**: before the
@@ -216,7 +219,13 @@ over-reliance).
 - Derivation of F2 and sources for F3-F5 (F8 done, D15).
 - Benign-traffic activity plan.
 
-- Attack matrix with the development / held-out split.
+- ~~Attack matrix with the development / held-out split.~~ Done 2026-12-14 (D19),
+  `lab/attack-matrix.csv` column `set`, seed = W6 checkpoint commit 4a65b57:
+
+  | Endpoint | Development | Held-out |
+  |---|---|---|
+  | win | T1685.005 (forced), T1036.003, T1055, T1543.003 | T1053.005, T1218, T1574.001, T1685 |
+  | lin | T1110.001 (forced), T1059.004 | T1053.003, T1055.009 |
 - Model name, tag and digest.
 - Prompt version hash.
 - Second rater.

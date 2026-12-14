@@ -178,6 +178,13 @@ T1110.001. 12 reserve. Dropped: win T1059.001 and T1047 (ranks 1-2; wmic removed
 | Lucian | Fetch all Atomic prerequisites (`-GetPrereqs`), then cut internet on the endpoints and take UTM snapshot `ready` on win and lin. |
 | Claude | Choose a candidate 7-8B model with Lucian; pull happens by hand (Lucian), Claude records tag and digest from `/api/tags`. |
 
+Status 2026-12-14: split done (D19, `python -m lab.build_attack_matrix split`, research design
+section 7): dev = win T1685.005, T1036.003, T1055, T1543.003 and lin T1110.001, T1059.004;
+held-out = win T1053.005, T1218, T1574.001, T1685 and lin T1053.003, T1055.009. The matcher
+no longer gives T1685.005 tests credit for bare T1685 alerts (ADR 0001 amendment D19).
+Windows VM resized 2026-12-12 to 4 CPU (was 2) and +10 GB disk after its disk filled (friction
+7.1); CPU budget is now Docker 4 + win 4 + lin 2 = 10 of the Mac's 12.
+
 **W8 (Dec 21-27): buffer / holidays.** Only `df` and a backup of `eval/results/`.
 
 ### January: the 10-alert pilot (research design section 8)

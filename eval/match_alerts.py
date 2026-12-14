@@ -4,7 +4,9 @@ Matching rule, fixed before the runs (lab-build-guide 6.3, ADR 0001): an alert c
 test if it is on the test's host, carries the test's technique or its parent, and its time is
 within [start_utc, start_utc + 15 min]. Technique ids on both sides are first mapped to
 ATT&CK v19 (eval/attack_v19_map.csv), because Atomic Red Team and Wazuh still use revoked ids;
-the parent of a revoked id also counts (D17).
+the parent of a revoked id also counts (D17). The parent does not count when it is itself a
+kept technique of the attack matrix on the same endpoint (D19: T1685 and T1685.005 are both
+kept on win, so a T1685 alert belongs to the T1685 tests).
 An alert inside two tests' windows goes to the latest test that started before it. Alerts
 without a technique never match; they are listed in unmatched-alerts.csv.
 
@@ -26,6 +28,7 @@ from typing import NamedTuple
 REPO = Path(__file__).resolve().parent.parent
 ATTACK_MAP = REPO / "eval" / "attack_v19_map.csv"
 HOSTS = REPO / "lab" / "hosts.csv"
+MATRIX = REPO / "lab" / "attack-matrix.csv"
 WINDOW = timedelta(minutes=15)
 MATCHED_COLUMNS = [
     "run_id",
@@ -117,25 +120,46 @@ def load_host_aliases(path: Path = HOSTS) -> dict[str, str]:
         return {r["host"].lower(): r["endpoint"] for r in csv.DictReader(f)}
 
 
+def load_matrix_techniques(path: Path = MATRIX) -> set[tuple[str, str]]:
+    """Kept (endpoint, technique) pairs of the attack matrix."""
+    with open(path, newline="") as f:
+        return {
+            (r["endpoint"], r["technique"])
+            for r in csv.DictReader(f)
+            if r["technique_status"] == "kept"
+        }
+
+
 def _parent(technique: str) -> str:
     return technique.split(".")[0]
 
 
-def _accepted(technique: str, attack_map: dict[str, str]) -> set[str]:
+def _accepted(technique: str, attack_map: dict[str, str], own: set[str]) -> set[str]:
     """Ids (after mapping) an alert may carry to count for a test of v19 `technique`: the id,
     its parent, or the parent of an old id it replaced (D17: Wazuh tags T1070, the parent of
-    the revoked T1070.001 that became T1685.005)."""
+    the revoked T1070.001 that became T1685.005). Parents in `own`, the endpoint's kept matrix
+    techniques, are left out (D19)."""
     old_parents = {_parent(old) for old, new in attack_map.items() if new == technique}
-    return {technique, _parent(technique)} | {attack_map.get(p, p) for p in old_parents}
+    parents = {_parent(technique)} | {attack_map.get(p, p) for p in old_parents}
+    return {technique} | {p for p in parents if p not in own}
 
 
 def match(
-    tests: list[dict], alerts: list[Alert], attack_map: dict[str, str], aliases: dict[str, str]
+    tests: list[dict],
+    alerts: list[Alert],
+    attack_map: dict[str, str],
+    aliases: dict[str, str],
+    matrix: set[tuple[str, str]] = frozenset(),
 ) -> tuple[list[dict], list[Alert]]:
     by_start = sorted(tests, key=lambda t: t["start_utc"], reverse=True)
     hits: dict[int, list[Alert]] = {id(t): [] for t in tests}
     accepted = {
-        id(t): _accepted(attack_map.get(t["technique"], t["technique"]), attack_map) for t in tests
+        id(t): _accepted(
+            attack_map.get(t["technique"], t["technique"]),
+            attack_map,
+            {tech for endpoint, tech in matrix if endpoint == t["endpoint"]},
+        )
+        for t in tests
     }
     unmatched = []
     for alert in alerts:
@@ -182,6 +206,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("alerts", type=Path)
     p.add_argument("--attack-map", type=Path, default=ATTACK_MAP)
     p.add_argument("--hosts", type=Path, default=HOSTS)
+    p.add_argument("--matrix", type=Path, default=MATRIX)
     args = p.parse_args(argv)
 
     rows, unmatched = match(
@@ -189,6 +214,7 @@ def main(argv: list[str] | None = None) -> None:
         LOADERS[args.siem](args.alerts),
         load_attack_map(args.attack_map),
         load_host_aliases(args.hosts),
+        load_matrix_techniques(args.matrix),
     )
     out = args.ground_truth.parent
     with open(out / "matched.csv", "w", newline="") as f:

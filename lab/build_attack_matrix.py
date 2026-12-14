@@ -18,14 +18,21 @@ After the runnability check (`keep`): a test runs when exit_code is 0 and cleanu
 a technique runs when at least one of its tests runs. Kept: the runnable forced techniques plus
 the top 7 win and top 3 lin runnable ones by rank; other runnable ones are reserve.
 
+Split (`split`, W7, D19): per endpoint, half the kept techniques go to `dev` and half to
+`held-out`. Forced techniques are always dev (rules or playbooks were already written for them);
+the other dev slots are drawn at random with SPLIT_SEED, the hash of the commit that fixed the
+kept list, so the seed was set before anyone could see a draw.
+
     python -m lab.build_attack_matrix select ~/AtomicRedTeam/atomics
     python -m lab.build_attack_matrix keep results/w6-run-win/ground-truth.csv \
         results/w6-run-lin/ground-truth.csv
+    python -m lab.build_attack_matrix split
 """
 
 from __future__ import annotations
 
 import csv
+import random
 import re
 import sys
 from pathlib import Path
@@ -43,6 +50,7 @@ PER_ENDPOINT = {"win": 16, "lin": 9}
 KEEP = {"win": 7, "lin": 3}
 FORCED = [("T1685.005", "win"), ("T1110.001", "lin")]
 VARIANTS = 5
+SPLIT_SEED = "4a65b57fd2c239de351061b3f588c842db5f3084"  # W6 checkpoint commit
 PLATFORM = {"win": "windows", "lin": "linux"}
 LOG_SOURCE = {"win": "sysmon,security", "lin": "auditd"}
 
@@ -90,6 +98,7 @@ MATRIX_FIELDS = [
     "test_runs",
     "technique_status",
     "drop_reason",
+    "set",
 ]
 
 
@@ -215,6 +224,25 @@ def apply_results(rows: list[dict], results: list[dict], keep=KEEP) -> list[dict
     return rows
 
 
+def split(rows: list[dict], seed: str = SPLIT_SEED) -> list[dict]:
+    rng = random.Random(seed)
+    sets = {}  # (endpoint, technique) -> dev / held-out
+    for endpoint in sorted(PLATFORM):
+        kept = {
+            (r["technique"], r["forced"] == "yes")
+            for r in rows
+            if r["endpoint"] == endpoint and r["technique_status"] == "kept"
+        }
+        forced = sorted(t for t, f in kept if f)
+        others = sorted(t for t, f in kept if not f)
+        dev = set(forced) | set(rng.sample(others, len(kept) // 2 - len(forced)))
+        for t in forced + others:
+            sets[(endpoint, t)] = "dev" if t in dev else "held-out"
+    for r in rows:
+        r["set"] = sets.get((r["endpoint"], r["technique"]), "")
+    return rows
+
+
 def _read(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -248,6 +276,8 @@ def main(argv: list[str]) -> None:
         results = [r for p in argv[1:] for r in _read(Path(p))]
         rows = apply_results(_read(MATRIX_CSV), results)
         _write(MATRIX_CSV, MATRIX_FIELDS, rows)
+    elif argv == ["split"]:
+        _write(MATRIX_CSV, MATRIX_FIELDS, split(_read(MATRIX_CSV)))
     else:
         sys.exit(__doc__)
     rows = _read(MATRIX_CSV)

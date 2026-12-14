@@ -4,7 +4,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from eval.match_alerts import Alert, load_prototype, load_wazuh, main, match
+from eval.match_alerts import (
+    Alert,
+    load_matrix_techniques,
+    load_prototype,
+    load_wazuh,
+    main,
+    match,
+)
 
 START = datetime(2027, 4, 10, 9, 0, tzinfo=UTC)
 ATTACK_MAP = {"T1070.001": "T1685.005", "T1562.001": "T1685"}
@@ -187,3 +194,47 @@ def test_parent_of_the_old_id_matches():
     # A parent of some other old id does not count.
     rows, _ = _match([_test(technique="T1685.005")], [_alert(techniques=["T1562"])])
     assert rows[0]["alerts"] == 0
+
+
+def test_parent_that_is_its_own_matrix_technique_does_not_match_the_child():
+    # D19: T1685 and T1685.005 are both kept; a T1685 alert belongs to the T1685 tests only.
+    tests = [_test(technique="T1685.005")]
+    rows, unmatched = match(
+        tests, [_alert(techniques=["T1685"])], ATTACK_MAP, {}, {("win", "T1685")}
+    )
+    assert rows[0]["alerts"] == 0
+    assert len(unmatched) == 1
+    # D17 still holds: Wazuh's T1070 is not a matrix technique.
+    rows, _ = match(tests, [_alert(techniques=["T1070"])], ATTACK_MAP, {}, {("win", "T1685")})
+    assert rows[0]["alerts"] == 1
+    # The parent test itself still matches its own id.
+    rows, _ = match(
+        [_test(technique="T1685")],
+        [_alert(techniques=["T1685"])],
+        ATTACK_MAP,
+        {},
+        {("win", "T1685")},
+    )
+    assert rows[0]["alerts"] == 1
+
+
+def test_load_matrix_techniques_reads_kept_only(tmp_path):
+    path = tmp_path / "attack-matrix.csv"
+    path.write_text(
+        "endpoint,technique,technique_status\n"
+        "win,T1685,kept\nwin,T1685,kept\nwin,T1685.005,kept\nlin,T1090.001,dropped\n"
+        "lin,T1105,reserve\n"
+    )
+    assert load_matrix_techniques(path) == {("win", "T1685"), ("win", "T1685.005")}
+
+
+def test_parent_kept_only_on_another_endpoint_still_matches():
+    # T1055 is kept on win, T1055.009 on lin: a Kali T1055 alert still counts for T1055.009.
+    rows, _ = match(
+        [_test(technique="T1055.009", endpoint="lin")],
+        [_alert(techniques=["T1055"], host="lin")],
+        ATTACK_MAP,
+        {},
+        {("win", "T1055"), ("lin", "T1055.009")},
+    )
+    assert rows[0]["alerts"] == 1
