@@ -275,6 +275,12 @@ from the same state (D9).
 - **Defender:** Tamper Protection and Real-time protection off and checked, as in section 5
   step 3 (lab-only, stated in the limitations).
 
+- **Kali:** close Firefox (it floods auditd) and cap syslog, which had grown to 39 GB
+  (friction 7.3): add `maxsize 200M` under `weekly` in `/etc/logrotate.d/rsyslog` and run
+  `logrotate.timer` hourly (drop-in `OnCalendar=hourly`). `df -h /` before the snapshot.
+- **Time server:** use the Mac's address on the UTM shared network (same /24 as the VMs) for
+  `NTP_BIND`, `w32tm` and chrony (friction 7.2).
+
 **2. Agents installed but stopped and on Manual** (Q6), so each pass starts only its own SIEM's
 agent and nothing is buffered for the other one. Windows, as Administrator:
 
@@ -286,8 +292,10 @@ Disable-ScheduledTask -TaskName 'SIEM agent restart on log clear'   # it would s
 
 Kali: `sudo systemctl disable --now fluent-bit wazuh-agent`.
 
-**3. Files (internet on).** Windows: `mkdir D:\lab; cd D:\lab`. Kali: the folder with
-`run_atomic.ps1`. `<branch>` = `main` once merged:
+**3. Files (internet on).** Windows: `mkdir D:\lab; cd D:\lab`. Kali: `mkdir -p /root/lab`, then
+start `sudo pwsh` from `/root/lab`. Kali also needs the Atomic payloads (section 5 step 4) if the
+VM was reverted to a state before W6 (friction 7.4); after `Install-AtomicsFolder -Force` start a
+fresh `sudo pwsh`, because the old one's working folder was deleted. `<branch>` = `main`:
 
 ```powershell
 $base = 'https://raw.githubusercontent.com/Cubeedge180/Feasibility-of-an-Open-Source-SIEM/<branch>/lab'

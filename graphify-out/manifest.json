@@ -576,9 +576,9 @@
     "semantic_hash": "0ae48dad7b368f019604a576b56265bc"
   },
   "docs/lab-phase-plan.md": {
-    "mtime": 1797234075.4741569,
-    "seen": 1797234079.0687356,
-    "ast_hash": "5503b830086e695f3844a574882a55d3",
+    "mtime": 1797352574.751792,
+    "seen": 1797352576.3154259,
+    "ast_hash": "1d32d891dcaddb58506009c88f750d23",
     "semantic_hash": ""
   },
   "docs/project/README.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "docs/thesis/setup-friction-log.md": {
-    "mtime": 1797283289.9916017,
-    "seen": 1797283297.5772974,
-    "ast_hash": "c6099222708a4e0fb1ac72c3930fc7cb",
+    "mtime": 1797352574.7443705,
+    "seen": 1797352576.3154497,
+    "ast_hash": "82f17482a44735ce323cf4f10a0f200b",
     "semantic_hash": ""
   },
   "eval/build_attack_map.py": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1797283289.9906955,
-    "seen": 1797283297.5773075,
-    "ast_hash": "ec4bfe817b15150f29305468c4483303",
+    "mtime": 1797352574.746611,
+    "seen": 1797352576.3154707,
+    "ast_hash": "95413beab8b9d24c0182279cba33a061",
     "semantic_hash": ""
   },
   "lab/build_attack_matrix.py": {
