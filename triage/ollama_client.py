@@ -91,7 +91,8 @@ def run_info(
 
 
 def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -> dict[str, Any]:
-    """The /api/chat body. Temperature and seed are fixed here, not by the caller."""
+    """The /api/chat body. Temperature, seed and thinking off (D20: qwen3:8b would otherwise
+    reason before answering) are fixed here, not by the caller."""
     return {
         "model": model,
         "messages": [
@@ -100,6 +101,7 @@ def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -
         ],
         "format": SCHEMA,
         "stream": False,
+        "think": False,
         "options": {"temperature": 0, "seed": seed},
     }
 
@@ -149,6 +151,7 @@ def triage(
         "latency_ms": latency_ms,
         "seed": info.seed,
         "temperature": 0,
+        "think": False,
         "git_commit": info.git_commit,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
