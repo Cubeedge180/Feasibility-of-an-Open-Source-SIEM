@@ -184,7 +184,8 @@ held-out = win T1053.005, T1218, T1574.001, T1685 and lin T1053.003, T1055.009. 
 no longer gives T1685.005 tests credit for bare T1685 alerts (ADR 0001 amendment D19).
 Run list `lab/atomic/attack-run.csv` (37 tests). `ready` holds both agents installed, on Manual
 and stopped; each pass starts only its own agent. VM steps: `lab/atomic/README.md` section 6. Snapshots `ready` taken 2026-12-15 on win and lin
-(friction 7.2-7.4). Windows clock offset +0.17 s.
+(friction 7.2-7.4). Windows clock offset +0.17 s. Model `qwen3:8b` pulled, digest 500a1f06...
+in research design section 7; Ollama 0.40.22 (Homebrew). **W7 checkpoint met 2026-12-15.**
 Windows VM resized 2026-12-12 to 4 CPU (was 2) and +10 GB disk after its disk filled (friction
 7.1); CPU budget is now Docker 4 + win 4 + lin 2 = 10 of the Mac's 12.
 

@@ -226,8 +226,10 @@ over-reliance).
   |---|---|---|
   | win | T1685.005 (forced), T1036.003, T1055, T1543.003 | T1053.005, T1218, T1574.001, T1685 |
   | lin | T1110.001 (forced), T1059.004 | T1053.003, T1055.009 |
-- Model name, tag and digest: `qwen3:8b` chosen 2026-12-15 (D20, Q4_K_M, Apache 2.0,
-  thinking off); digest from `/api/tags` still to record.
+- ~~Model name, tag and digest.~~ Done 2026-12-15 (D20): `qwen3:8b`, digest
+  `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41` (`/api/tags`), 8.2B,
+  Q4_K_M, 5,225,388,164 bytes, context 40960, thinking off. Ollama 0.40.22 native on the Mac
+  (Homebrew). Every results record also stores the digest, so a changed model is visible.
 - Prompt version hash.
 - Second rater.
 
