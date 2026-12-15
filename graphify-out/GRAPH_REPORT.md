@@ -1,17 +1,17 @@
-# Graph Report - Feasibility-of-an-Open-Source-SIEM  (2026-12-14)
+# Graph Report - Feasibility-of-an-Open-Source-SIEM  (2026-12-15)
 
 ## Corpus Check
-- 141 files · ~68,075 words
+- 141 files · ~68,680 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .csv 10, (none) 5, .conf 3)
 
 ## Summary
-- 1123 nodes · 1878 edges · 88 communities (64 shown, 24 thin omitted)
+- 1124 nodes · 1878 edges · 89 communities (65 shown, 24 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.85)
 - Token cost: 903,731 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `738f24be`
+- Built from commit: `fb78f072`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -91,6 +91,7 @@
 - D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path
 - agent/ README
 - F5 Speed (MTTD, MTTA)
+- Lab phase plan (Nov 2026 - Apr 2027)
 - pytest
 - ingest_events
 
@@ -103,8 +104,8 @@
 6. `Codebase Design Skill` - 16 edges
 7. `normalise()` - 15 edges
 8. `RQ1 feasibility scorecard (F1-F8)` - 15 edges
-9. `normalise()` - 14 edges
-10. `triage()` - 14 edges
+9. `triage()` - 14 edges
+10. `normalise()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Human in the loop response` --semantically_similar_to--> `Human approval of actions`  [INFERRED] [semantically similar]
@@ -137,7 +138,7 @@
 - **Reproducible, append-only triage records** — triage_readme_ollama_client_py, docs_design_postgresql_storage_triage_outputs_table, changelog_reproducible_triage_calls, changelog_run_info_allow_dirty [INFERRED 0.85]
 - **Issue Tracker Backends** — _claude_skills_setup_matt_pocock_skills_issue_tracker_github_issue_tracker_github, _claude_skills_setup_matt_pocock_skills_issue_tracker_gitlab_issue_tracker_gitlab, _claude_skills_setup_matt_pocock_skills_issue_tracker_local_issue_tracker_local [INFERRED 0.95]
 
-## Communities (88 total, 24 thin omitted)
+## Communities (89 total, 24 thin omitted)
 
 ### Community 0 - "Lab Build and Attack Runs"
 Cohesion: 0.05
@@ -184,8 +185,8 @@ Cohesion: 0.10
 Nodes (23): Parallel Review Sub-agents, Deepening (guide), Dependency Categories, In-process Dependency, Local-substitutable Dependency, Ports & Adapters (remote but owned), True External Dependency (Mock), Compare by Depth, Locality, Seam Placement (+15 more)
 
 ### Community 11 - "Wazuh Baseline Setup"
-Cohesion: 0.08
-Nodes (36): gitleaks config, pre-commit hook and CI secret scan, Lab plan week 1-2 lab setup and secret guards, Lab phase plan (Nov 2026 - Apr 2027), Timeline (Oct 2026 - Jun 2027 defence), Project status table (2026-11-15), docs/ README (documentation index), Claim record, Rejected stronger claim (replace a commercial SIEM or SOC) (+28 more)
+Cohesion: 0.14
+Nodes (21): Isolated lab (host-only network, Atomic Red Team, ground truth), lab/ README, Dashboard default credentials, [M2] Microsoft x86 emulation on Arm, Sysmon go/no-go check (logall_json archives), Sysmon localfile channel, vm.max_map_count 262144, [W1] Wazuh Docker deployment docs (+13 more)
 
 ### Community 12 - "Log Clear Sigma Rule"
 Cohesion: 0.11
@@ -236,7 +237,7 @@ Cohesion: 0.18
 Nodes (5): Defendability review against the Student's Guide, Nordstrom and Wideen (Sigma rule evasion), Clim & Aldrigo, Student's Guide to Research Projects, Object under test: lightweight Sigma-based prototype with local LLM triage, Uzodinma (Lulea 2026): Wazuh with local Mistral
 
 ### Community 24 - "test_build_attack_matrix.py"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (29): apply_results(), lab_impossible(), load_atomics(), main(), _on(), _read(), _rows(), select() (+21 more)
 
 ### Community 25 - "evaluator.py"
@@ -268,8 +269,8 @@ Cohesion: 0.25
 Nodes (7): Human approval of actions, Nyman (Halmstad 2026): grounded/hallucinated/steps-correct scoring, over-reliance, OWASP LLM06:2025 Excessive Agency, Wrong-playbook control (over-reliance), Remediation playbooks, response/: SOAR-lite actions and approval, ui/: dashboard
 
 ### Community 32 - "Project Goal and Privacy"
-Cohesion: 0.40
-Nodes (6): Detection as code, Human in the loop response, MVP scope, Project README, Writing a rule workflow, Rule tests (positive/negative events)
+Cohesion: 0.25
+Nodes (9): F6 Privacy (zero outbound connections), Ingest bound to UTM bridge100 address, Detection as code, Human in the loop response, MVP scope, Private local AI triage, Project README, Writing a rule workflow (+1 more)
 
 ### Community 33 - "Ingest Service Readme"
 Cohesion: 0.22
@@ -280,8 +281,8 @@ Cohesion: 0.40
 Nodes (4): linux.py (auditd and auth.log), NormaliseError, Server-side normalisers (native Sigma field names, no ECS), windows.py (Security and Sysmon event XML)
 
 ### Community 35 - "Evidence Logging and Status"
-Cohesion: 0.33
-Nodes (5): Where each F-criterion is logged (eval/results/<run_id>/), Strongest supported claim (lab, simulated attacks, this matrix/hardware/model), Bjork (KTH 2022): open-source SIEM feasibility, Feasibility criteria F1-F8, RQ1 (feasibility)
+Cohesion: 0.25
+Nodes (6): Where each F-criterion is logged (eval/results/<run_id>/), Project status table (2026-11-15), Strongest supported claim (lab, simulated attacks, this matrix/hardware/model), Bjork (KTH 2022): open-source SIEM feasibility, Feasibility criteria F1-F8, RQ1 (feasibility)
 
 ### Community 36 - "F8 Threshold Decisions"
 Cohesion: 0.32
@@ -293,7 +294,7 @@ Nodes (7): extends, max, rules, document-start, line-length, truthy, check-keys
 
 ### Community 38 - "Lab Decisions and Secret Guards"
 Cohesion: 0.29
-Nodes (5): F2 Hardware fit (4 vCPU / 8 GB, 500 events/s), F6 Privacy (zero outbound connections), F7 Cost (EUR 0 licence), Ingest bound to UTM bridge100 address, Private local AI triage
+Nodes (4): gitleaks config, pre-commit hook and CI secret scan, Lab plan week 1-2 lab setup and secret guards, F2 Hardware fit (4 vCPU / 8 GB, 500 events/s), F7 Cost (EUR 0 licence)
 
 ### Community 39 - "Domain Docs Layout"
 Cohesion: 0.38
@@ -395,25 +396,29 @@ Nodes (6): install.sh script, agent/ README, Fluent Bit 5.1.3, On-disk buffer (5
 Cohesion: 0.33
 Nodes (5): Dahlberg 2025 (MTTD/MTTA reporting), F5 Speed (MTTD, MTTA), Clock checks, Lab chrony time server (lab/ntp/), Clock offset target under 1 s
 
+### Community 85 - "Lab phase plan (Nov 2026 - Apr 2027)"
+Cohesion: 0.23
+Nodes (12): Lab phase plan (Nov 2026 - Apr 2027), Timeline (Oct 2026 - Jun 2027 defence), docs/ README (documentation index), Claim record, Rejected stronger claim (replace a commercial SIEM or SOC), Decision log and controlled-change record, Research design and pre-registration, F1 Install effort (+4 more)
+
 ## Knowledge Gaps
 - **100 isolated node(s):** `accessible-siem`, `Kali VM reused as Linux endpoint`, `Versions to pin before prereg-v1`, `VMware Fusion Pro`, `Definition of done` (+95 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 407 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 408 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `PostgreSQL storage and SQL-compiled detection` connect `Storage Design Note` to `PostgreSQL Schema Migrations`, `Evidence Check Fixes`, `Changelog and Audit Fixes`, `evaluator.py`, `pathlib`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **What connects `accessible-siem`, `Kali VM reused as Linux endpoint`, `Versions to pin before prereg-v1` to the rest of the system?**
   _100 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Lab Build and Attack Runs` be split into smaller, more focused modules?**
   _Cohesion score 0.05153153153153153 - nodes in this community are weakly interconnected._
-- **Why does `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` connect `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` to `Fluent Bit Agent Installers`, `Wazuh Baseline Setup`, `Storage Design Note`, `agent/ README`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` connect `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` to `Fluent Bit Agent Installers`, `Storage Design Note`, `agent/ README`, `Lab phase plan (Nov 2026 - Apr 2027)`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `Playbooks and Triage Validation` be split into smaller, more focused modules?**
   _Cohesion score 0.06393442622950819 - nodes in this community are weakly interconnected._
-- **Why does `Sigma compiled to SQL (pg_backend.py plan)` connect `Storage Design Note` to `evaluator.py`, `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `store.py` be split into smaller, more focused modules?**
   _Cohesion score 0.07966457023060797 - nodes in this community are weakly interconnected._
+- **Should `Fluent Bit Agent Installers` be split into smaller, more focused modules?**
+  _Cohesion score 0.10333333333333333 - nodes in this community are weakly interconnected._

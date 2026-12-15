@@ -294,10 +294,10 @@
     "semantic_hash": "eb4c549e8a795d14a8662c0cdf839a5a"
   },
   "tests/test_ollama_client.py": {
-    "mtime": 1797233712.9344954,
-    "seen": 1797233950.209501,
-    "ast_hash": "8b62ca53ebd6b1f36f7ae031edbf4e68",
-    "semantic_hash": "8b62ca53ebd6b1f36f7ae031edbf4e68"
+    "mtime": 1797352755.5959709,
+    "seen": 1797352782.7776809,
+    "ast_hash": "2ab41f186ab57dd7ff4d4f39b434f238",
+    "semantic_hash": ""
   },
   "tests/test_playbooks.py": {
     "mtime": 1797233712.9344954,
@@ -336,10 +336,10 @@
     "semantic_hash": "a30771a7c0bbfe5136849909e3d931e2"
   },
   "triage/ollama_client.py": {
-    "mtime": 1797233712.9349604,
-    "seen": 1797233950.2095075,
-    "ast_hash": "44a2e20fb779ff3bb8410236589a3d22",
-    "semantic_hash": "44a2e20fb779ff3bb8410236589a3d22"
+    "mtime": 1797352757.1429958,
+    "seen": 1797352782.7776868,
+    "ast_hash": "45bb34e2ddd479599852fbc258583078",
+    "semantic_hash": ""
   },
   "triage/output_schema.json": {
     "mtime": 1797233712.9349604,
@@ -624,9 +624,9 @@
     "semantic_hash": "00bf1740ce80740e355debd7287e4a53"
   },
   "docs/thesis/decision-log.md": {
-    "mtime": 1797234075.4743915,
-    "seen": 1797234079.0687501,
-    "ast_hash": "8c69661045568d8d464d2bd86d02808d",
+    "mtime": 1797352774.143698,
+    "seen": 1797352782.7777307,
+    "ast_hash": "e1637dd5989d6b06e53872b24df474b8",
     "semantic_hash": ""
   },
   "docs/thesis/defendability-review.md": {
@@ -636,9 +636,9 @@
     "semantic_hash": "3911417d3d469207b4b16d2a202d5626"
   },
   "docs/thesis/research-design.md": {
-    "mtime": 1797233913.5111463,
-    "seen": 1797233950.2095554,
-    "ast_hash": "67255a91ad27c47b4bbbb9aa57d5780f",
+    "mtime": 1797352774.1429539,
+    "seen": 1797352782.7777326,
+    "ast_hash": "8b1e4d00bd3107879222b436f11545e7",
     "semantic_hash": ""
   },
   "eval/README.md": {

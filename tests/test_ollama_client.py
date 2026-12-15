@@ -48,6 +48,7 @@ def test_request_fixes_temperature_seed_and_schema() -> None:
     assert body["options"] == {"temperature": 0, "seed": 7}
     assert body["format"] == ollama_client.SCHEMA
     assert body["stream"] is False
+    assert body["think"] is False  # qwen3:8b runs with thinking off (D20)
 
 
 def test_triage_record_has_reproducibility_metadata(info: RunInfo, prompt: Path) -> None:
@@ -56,6 +57,7 @@ def test_triage_record_has_reproducibility_metadata(info: RunInfo, prompt: Path)
     assert sent[0]["options"] == {"temperature": 0, "seed": 7}
     assert record["output"] == {"alert_id": "A1"}
     assert record["model_digest"] == DIGEST
+    assert record["think"] is False
     assert record["ollama_version"] == "0.40.14"
     assert record["prompt_sha256"] == hashlib.sha256(b"You triage alerts.").hexdigest()
     assert record["git_commit"] == "deadbeef"

@@ -119,7 +119,7 @@ section 7 before `prereg-v1`.
   field of the raw alert, so the conditions differ in form, not in information.
 - Playbooks are the files in `playbooks/` for the alert's ATT&CK techniques.
 - One local 7-8B instruction model through Ollama, named with its exact tag
-  and digest before `prereg-v1`. Temperature 0, fixed seed, structured output
+  and digest before `prereg-v1`: `qwen3:8b` (D20), thinking off. Temperature 0, fixed seed, structured output
   against `triage/output_schema.json`. Prompts are versioned in
   `triage/prompts/`; only the alert and playbook parts differ between conditions.
 - Each condition runs 3 times. Run 1 is rated by hand; runs 2 and 3 are only
@@ -226,7 +226,8 @@ over-reliance).
   |---|---|---|
   | win | T1685.005 (forced), T1036.003, T1055, T1543.003 | T1053.005, T1218, T1574.001, T1685 |
   | lin | T1110.001 (forced), T1059.004 | T1053.003, T1055.009 |
-- Model name, tag and digest.
+- Model name, tag and digest: `qwen3:8b` chosen 2026-12-15 (D20, Q4_K_M, Apache 2.0,
+  thinking off); digest from `/api/tags` still to record.
 - Prompt version hash.
 - Second rater.
 
