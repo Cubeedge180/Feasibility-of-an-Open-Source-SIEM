@@ -1,0 +1,11 @@
+test_guid,exit_code,cleanup_ok
+42dc4460-9aa6-45d3-b1a6-3955d34e1fe8,0,true
+2ca61766-b456-4fcf-a35a-1233685e1cad,0,true
+2382dee2-a75f-49aa-9378-f52df6ed3fb1,0,true
+873106b7-cfed-454b-8680-fa9f6400431c,1,true
+31eb7828-97d7-4067-9c1e-c6feb85edc4b,0,true
+a5d8cdeb-be90-43a9-8b26-cc618deac1e0,0,true
+b8db787e-dbea-493c-96cb-9272296ddc49,0,true
+e6abb60e-26b8-41da-8aae-0c35174b0967,0,true
+b13e9306-3351-4b4b-a6e8-477358b0b498,0,true
+83dac837-5685-45ed-b10b-9f047572100b,0,true
