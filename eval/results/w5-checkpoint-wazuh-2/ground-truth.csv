@@ -1,0 +1,2 @@
+"run_id","technique","test_guid","endpoint","set","start_utc","end_utc","exit_code","cleanup_ok"
+"w5-checkpoint-wazuh-2","T1685.005","b13e9306-3351-4b4b-a6e8-477358b0b498","win","pilot","2026-12-10T21:57:45.014Z","2026-12-10T21:57:49.616Z","0","true"

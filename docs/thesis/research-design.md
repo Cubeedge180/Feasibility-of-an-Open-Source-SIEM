@@ -119,7 +119,7 @@ section 7 before `prereg-v1`.
   field of the raw alert, so the conditions differ in form, not in information.
 - Playbooks are the files in `playbooks/` for the alert's ATT&CK techniques.
 - One local 7-8B instruction model through Ollama, named with its exact tag
-  and digest before `prereg-v1`. Temperature 0, fixed seed, structured output
+  and digest before `prereg-v1`: `qwen3:8b` (D20), thinking off. Temperature 0, fixed seed, structured output
   against `triage/output_schema.json`. Prompts are versioned in
   `triage/prompts/`; only the alert and playbook parts differ between conditions.
 - Each condition runs 3 times. Run 1 is rated by hand; runs 2 and 3 are only
@@ -226,7 +226,10 @@ over-reliance).
   |---|---|---|
   | win | T1685.005 (forced), T1036.003, T1055, T1543.003 | T1053.005, T1218, T1574.001, T1685 |
   | lin | T1110.001 (forced), T1059.004 | T1053.003, T1055.009 |
-- Model name, tag and digest.
+- ~~Model name, tag and digest.~~ Done 2026-12-15 (D20): `qwen3:8b`, digest
+  `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41` (`/api/tags`), 8.2B,
+  Q4_K_M, 5,225,388,164 bytes, context 40960, thinking off. Ollama 0.40.22 native on the Mac
+  (Homebrew). Every results record also stores the digest, so a changed model is visible.
 - Prompt version hash.
 - Second rater.
 

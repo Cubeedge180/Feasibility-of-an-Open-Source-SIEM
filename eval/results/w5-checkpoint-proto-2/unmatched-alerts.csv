@@ -1,0 +1,3 @@
+alert_id,time,host,techniques,rule
+3,2026-12-10 21:22:36.399119+00:00,WIN-FAL15CO279S,T1685.005,Windows Security Event Log Cleared
+4,2026-12-10 21:22:36.531041+00:00,WIN-FAL15CO279S,T1685.005,Windows Security Event Log Cleared
