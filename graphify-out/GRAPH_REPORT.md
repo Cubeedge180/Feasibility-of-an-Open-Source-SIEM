@@ -1,9 +1,10 @@
 # Graph Report - Feasibility-of-an-Open-Source-SIEM  (2026-12-17)
 
 ## Corpus Check
-- 144 files · ~70,526 words
+- 144 files · ~70,946 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 27 file(s) not represented in the graph (top: .csv 10, (none) 5, .conf 3)
+- Unclassified: 40 file(s) not represented in the graph (top: .csv 23, (none) 5, .conf 3)
+- WARNING: 40 of 186 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 1150 nodes · 1913 edges · 91 communities (67 shown, 24 thin omitted)
@@ -11,7 +12,7 @@
 - Token cost: 903,731 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `08c6cba8`
+- Built from commit: `97a2af55`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -419,16 +420,16 @@ Nodes (3): migrate(), database_url(), test_startup_refuses_without_token()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `PostgreSQL storage and SQL-compiled detection` connect `Storage Design Note` to `Events and Alerts Tables`, `PostgreSQL Schema Migrations`, `Evidence Check Fixes`, `store.py`, `app.py`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **What connects `accessible-siem`, `Kali VM reused as Linux endpoint`, `Versions to pin before prereg-v1` to the rest of the system?**
   _100 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Lab Build and Attack Runs` be split into smaller, more focused modules?**
   _Cohesion score 0.05153153153153153 - nodes in this community are weakly interconnected._
+- **Why does `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` connect `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` to `Fluent Bit Agent Installers`, `Storage Design Note`, `agent/ README`, `Lab phase plan (Nov 2026 - Apr 2027)`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `Playbooks and Triage Validation` be split into smaller, more focused modules?**
   _Cohesion score 0.08562367864693446 - nodes in this community are weakly interconnected._
 - **Should `normalise` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `Fluent Bit Agent Installers` be split into smaller, more focused modules?**
   _Cohesion score 0.10333333333333333 - nodes in this community are weakly interconnected._
-- **Should `PostgreSQL Schema Migrations` be split into smaller, more focused modules?**
-  _Cohesion score 0.06972789115646258 - nodes in this community are weakly interconnected._
