@@ -351,7 +351,10 @@ The VM is offline in `ready`, so the files come from the Mac over the lab networ
 **Also clear the Fluent Bit buffer in Kali `ready`** (friction 8.4): before `poweroff`, run
 `systemctl stop fluent-bit; rm -rf /var/lib/fluent-bit/buffer/*` and add the open-file limit the
 installer now sets: `printf '[Service]\nLimitNOFILE=65536\n' >
-/etc/systemd/system/fluent-bit.service.d/nofile.conf; systemctl daemon-reload`. Keep one VM
+/etc/systemd/system/fluent-bit.service.d/nofile.conf; systemctl daemon-reload`. Cap the journal so
+an agent error loop cannot fill the disk again (friction 8.5): `mkdir -p
+/etc/systemd/journald.conf.d; printf '[Journal]\nSystemMaxUse=500M\n' >
+/etc/systemd/journald.conf.d/size.conf`. Check `df -h /` before `poweroff`. Keep one VM
 running while the other is reverted: the Mac's UTM address, which ingest binds to, exists only
 while a VM runs.
 
