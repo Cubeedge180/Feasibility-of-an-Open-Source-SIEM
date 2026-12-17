@@ -1,0 +1,19 @@
+[
+  {
+    "_comment": "PAM line for the same failure: not matched, so one wrong password gives one alert",
+    "program": "sudo",
+    "pid": 4242,
+    "message": "pam_unix(sudo:auth): authentication failure; logname=root uid=1001 euid=0 tty= ruser=art rhost=  user=art"
+  },
+  {
+    "_comment": "Successful sudo",
+    "program": "sudo",
+    "message": "     art : TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/whoami"
+  },
+  {
+    "_comment": "SSH password failure: same words, other program (remote guessing is a separate rule)",
+    "program": "sshd",
+    "pid": 2345,
+    "message": "Failed password for invalid user admin from 198.51.100.7 port 51234 ssh2"
+  }
+]

@@ -1,8 +1,18 @@
 import csv
+import json
 
 import pytest
 
-from lab.build_attack_matrix import apply_results, lab_impossible, load_atomics, select, split
+from lab.build_attack_matrix import (
+    SUDO_GUID,
+    SUDO_SCRIPT,
+    apply_results,
+    lab_impossible,
+    load_atomics,
+    run_list,
+    select,
+    split,
+)
 
 
 def _t(name, guid, platforms=("windows",), executor="powershell", description=""):
@@ -253,3 +263,32 @@ def test_split_is_fixed_by_the_seed_not_by_row_order():
     assert a == b
     others = [_sets(split([dict(r) for r in SPLIT_ROWS], seed=s)) for s in "defghij"]
     assert any(o != a for o in others)
+
+
+def test_run_list_points_the_sudo_test_at_its_local_script():
+    rows = [
+        {
+            "technique": "T1110.001",
+            "test_guid": SUDO_GUID,
+            "endpoint": "lin",
+            "set": "dev",
+            "test_runs": "yes",
+        },
+        {
+            "technique": "T1055",
+            "test_guid": "g",
+            "endpoint": "win",
+            "set": "dev",
+            "test_runs": "yes",
+        },
+        {
+            "technique": "T1055",
+            "test_guid": "h",
+            "endpoint": "win",
+            "set": "dev",
+            "test_runs": "no",
+        },
+    ]
+    sudo, other = run_list(rows)
+    assert json.loads(sudo["input_args"]) == {"remote_url": f"file://{SUDO_SCRIPT}"}
+    assert other["input_args"] == ""

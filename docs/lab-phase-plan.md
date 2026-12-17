@@ -191,11 +191,21 @@ Windows VM resized 2026-12-12 to 4 CPU (was 2) and +10 GB disk after its disk fi
 
 **W8 (Dec 21-27): buffer / holidays.** Only `df` and a backup of `eval/results/`.
 
+Status 2026-12-17 (Lucian's choices): backup = run files without lab addresses committed to Git
+under `eval/results/`, plus a full copy of `eval/results/` and `lab-local/` in
+`~/Documents/Licenta/backups.nosync/` (`.nosync` keeps iCloud from evicting it). W9 prep: rule
+`lin_sudo_password_guessing` (T1110.001) so the pilot covers both endpoints; the sudo brute-force
+test made to work offline (friction 8.1, D21), Kali `ready` retaken (`lab/atomic/README.md`
+section 7). Friction 5.10 (duplicate alert per clear) is checked during W9, not fixed blind.
+
 ### January: the 10-alert pilot (research design section 8)
 
 **W9 (Dec 28 - Jan 3): first end-to-end MTTD.** Lucian runs 2-3 dev-set
 techniques through `run_atomic.ps1` against the prototype; Claude runs the
 matcher and reports one MTTD per test (pilot, not a result).
+Decided 2026-12-17: dev tests of T1685.005 (win) and T1110.001 (lin), prototype pass then a
+Wazuh pass from a fresh revert, to rehearse the April run order early. Steps:
+`lab/atomic/README.md` section 8.
 
 **W10 (Jan 4-10): triage of one alert end to end.** Ollama native on the Mac,
 bound to the UTM-network address only. Claude wires triage to the stored alert
