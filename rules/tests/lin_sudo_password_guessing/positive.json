@@ -1,0 +1,12 @@
+[
+  {
+    "_comment": "sudo's own summary line after a wrong password (Atomic T1110.001 SUDO Brute Force - Debian, one per guess)",
+    "program": "sudo",
+    "message": "     art : 1 incorrect password attempt ; TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/whoami"
+  },
+  {
+    "_comment": "Interactive form: three wrong passwords in one sudo call",
+    "program": "sudo",
+    "message": "    kali : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/kali ; USER=root ; COMMAND=/usr/bin/id"
+  }
+]
