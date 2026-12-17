@@ -33,6 +33,7 @@ lab/atomic/attack-run.csv: every kept test that ran in W6, with its set.
 from __future__ import annotations
 
 import csv
+import json
 import random
 import re
 import sys
@@ -54,6 +55,12 @@ FORCED = [("T1685.005", "win"), ("T1110.001", "lin")]
 VARIANTS = 5
 SPLIT_SEED = "4a65b57fd2c239de351061b3f588c842db5f3084"  # W6 checkpoint commit
 PLATFORM = {"win": "windows", "lin": "linux"}
+# Passes run offline from `ready`. "SUDO Brute Force - Debian" curls its script from GitHub at
+# run time, so offline it guesses nothing and still exits 0 (friction 8.1). Point it at the copy
+# from the pinned atomics folder; it runs as user `art`, so not under /root.
+SUDO_GUID = "ba1bf0b6-f32b-4db0-b7cc-d78cacc76700"
+SUDO_SCRIPT = "/usr/local/share/atomic/sudo_bruteforce.sh"
+INPUT_ARGS = {SUDO_GUID: json.dumps({"remote_url": f"file://{SUDO_SCRIPT}"})}
 LOG_SOURCE = {"win": "sysmon,security", "lin": "auditd"}
 
 # Lab-impossible in a two-VM lab (Windows 11 Home, no domain, no Office; Kali = Debian).
@@ -245,6 +252,12 @@ def split(rows: list[dict], seed: str = SPLIT_SEED) -> list[dict]:
     return rows
 
 
+def run_list(rows: list[dict]) -> list[dict]:
+    """Tests of the split that ran in W6, with any -InputArgs they need offline."""
+    runnable = [r for r in rows if r["set"] and r["test_runs"] == "yes"]
+    return [{**r, "input_args": INPUT_ARGS.get(r["test_guid"], "")} for r in runnable]
+
+
 def _read(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -281,8 +294,11 @@ def main(argv: list[str]) -> None:
     elif argv == ["split"]:
         rows = split(_read(MATRIX_CSV))
         _write(MATRIX_CSV, MATRIX_FIELDS, rows)
-        runnable = [r for r in rows if r["set"] and r["test_runs"] == "yes"]
-        _write(ATTACK_RUN_CSV, ["technique", "test_guid", "endpoint", "set"], runnable)
+        _write(
+            ATTACK_RUN_CSV,
+            ["technique", "test_guid", "endpoint", "set", "input_args"],
+            run_list(rows),
+        )
     else:
         sys.exit(__doc__)
     rows = _read(MATRIX_CSV)
