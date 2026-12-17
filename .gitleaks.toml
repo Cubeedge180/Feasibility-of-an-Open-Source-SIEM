@@ -18,3 +18,8 @@ keywords = ["10.", "172.", "192.168."]
 description = "Documented placeholder subnet from the lab build guide, and synthetic test fixtures"
 regexes = ['''^10\.10\.0\.\d{1,3}$''']
 paths = ['''^tests/''']
+
+[[allowlists]]
+description = "graphify's stat index maps file paths to content hashes; a path with 'password' in it looks like a generic API key"
+targetRules = ["generic-api-key"]
+paths = ['''^graphify-out/cache/stat-index\.json$''']

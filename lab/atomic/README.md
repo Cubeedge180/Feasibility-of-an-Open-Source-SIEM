@@ -1,4 +1,4 @@
-# Atomic Red Team runs and alert matching (W5-W7)
+# Atomic Red Team runs and alert matching (W5-W9)
 
 How attack runs are logged and scored: [ADR 0001](../../docs/decisions/0001-alert-matching.md)
 (decision-log D16). `<mac-ip>` is the Mac's UTM address from `lab-local/vms.md`. Never paste
@@ -318,3 +318,111 @@ route is still gone, then start only one agent. Prototype: `Start-Service fluent
 Enable-ScheduledTask -TaskName 'SIEM agent restart on log clear'` (Kali: `sudo systemctl start fluent-bit`). Wazuh: `Start-Service WazuhSvc` (Kali:
 `sudo systemctl start wazuh-agent`). Then `docker compose ps` and the events `last_seen` check
 before the first test.
+
+## 7. W8: Kali `ready` update (sudo brute force offline)
+
+"SUDO Brute Force - Debian" (T1110.001, the only Kali test for it) downloads its script from
+GitHub at run time. Offline it guesses nothing and still exits 0 (friction 8.1). The run list now
+has an `input_args` column that points it at a local copy (`lab/build_attack_matrix.py`,
+`SUDO_SCRIPT`), and `run_atomic.ps1` passes it to the test. Kali's `ready` needs the new script,
+the new run list and that copy. Windows `ready` stays as it is: no Windows test uses
+`input_args`, and the old script ignores the extra column.
+
+The VM is offline in `ready`, so the files come from the Mac over the lab network.
+
+1. **Mac**, in the repo (after `git pull`), serve only `lab/`, only on the UTM address:
+   `python3 -m http.server 8000 --bind <mac-ip> --directory lab` (allow it if macOS asks).
+2. **Kali**: revert to `ready`, boot, then in a terminal:
+
+   ```bash
+   sudo -i
+   cd /root/lab
+   curl -fO http://<mac-ip>:8000/run_atomic.ps1
+   curl -fO http://<mac-ip>:8000/atomic/attack-run.csv
+   install -D -m 644 /root/AtomicRedTeam/atomics/T1110.001/src/sudo_bruteforce.sh /usr/local/share/atomic/sudo_bruteforce.sh
+   sudo -u nobody curl -s file:///usr/local/share/atomic/sudo_bruteforce.sh | head -3   # must print the script
+   grep -c ba1bf0b6 attack-run.csv                                                      # must print 1
+   systemctl is-enabled fluent-bit wazuh-agent                                          # both: disabled
+   ```
+
+3. **Mac**: Ctrl+C the server. **Kali**: `poweroff`. In UTM delete the old `ready` on lin and
+   take a new `ready`.
+
+## 8. W9 pilot: first end-to-end MTTD (dev set, both SIEMs)
+
+Tests: the dev-set tests of the two techniques the prototype has rules for, T1685.005 (3 tests
+on win) and T1110.001 (1 test on lin). About 15 min on win and 5 min on lin per pass (5 min gap
+per test). A pilot, not a result: nothing here goes into the thesis numbers.
+`<run>` below is `w9-pilot-proto` or `w9-pilot-wazuh`.
+
+**Before each pass** (run order, `docs/lab-phase-plan.md` section 3): Mac on power,
+`df -h ~` (at least 20 GB free), `caffeinate -dimsu` in a spare terminal, Docker Desktop running,
+the lab time server up (`docker compose -p lab-ntp ps`). Revert win and lin to `ready`; on
+Windows check `(Get-MpComputerStatus).RealTimeProtectionEnabled` is `False`. Write clock offsets
+(`lab/check_clocks.md`), commit and snapshot names into `eval/results/<run>/run.md` on the Mac.
+
+**Pass A: prototype.** Mac: `docker compose -p single-node down` (Wazuh), then in the repo
+`docker compose up -d --build` (the build picks up the new rule). Check both rules are loaded
+and note the start time:
+
+```bash
+docker compose exec -T postgres psql -U siem -d siem -c "SELECT title FROM rules"
+date -u +%Y-%m-%dT%H:%M:%SZ        # <start_utc>
+```
+
+Endpoints, start only the prototype agent: Windows (Administrator)
+`Start-Service fluent-bit; Enable-ScheduledTask -TaskName 'SIEM agent restart on log clear'`;
+Kali `sudo systemctl start fluent-bit`. Then on the Mac, both hosts must show a fresh time:
+
+```bash
+docker compose exec -T postgres psql -U siem -d siem -c "SELECT host, service, max(received_at) FROM events GROUP BY 1, 2 ORDER BY 3 DESC"
+```
+
+Run the tests. Windows, Administrator PowerShell in `D:\lab`:
+
+```powershell
+Import-Csv attack-run.csv | ? technique -eq 'T1685.005' | Export-Csv w9-pilot.csv -NoTypeInformation
+powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w9-pilot.csv -RunId w9-pilot-proto -Endpoint win
+```
+
+Kali, `sudo pwsh` in `/root/lab` (both endpoints may run at the same time):
+
+```powershell
+Import-Csv attack-run.csv | ? technique -eq 'T1110.001' | Export-Csv w9-pilot.csv -NoTypeInformation
+./run_atomic.ps1 -Tests w9-pilot.csv -RunId w9-pilot-proto -Endpoint lin
+```
+
+Export the alerts (as section 2) and run the duplicate check for friction 5.10. Two rows for one
+`EventRecordID` means the agent sent the same 1102 twice; different ids mean two real clears:
+
+```bash
+mkdir -p eval/results/w9-pilot-proto
+docker compose exec -T -e PGTZ=UTC postgres psql -U siem -d siem -c "\copy (SELECT a.alert_id, a.created_at, a.host, a.technique_ids, r.title AS rule FROM alerts a JOIN rules r USING (rule_version_id) WHERE a.created_at >= '<start_utc>') TO STDOUT CSV HEADER" > eval/results/w9-pilot-proto/alerts-prototype.csv
+docker compose exec -T -e PGTZ=UTC postgres psql -U siem -d siem -c "SELECT e.fields->>'EventRecordID' AS record, count(*), min(e.received_at), max(e.received_at) FROM events e WHERE e.fields->>'EventID' = '1102' AND e.received_at >= '<start_utc>' GROUP BY 1 ORDER BY 1"
+```
+
+Stop the agents (Windows `Stop-Service fluent-bit`, Kali `sudo systemctl stop fluent-bit`) and
+copy each VM's `results\w9-pilot-proto\` (`ground-truth.csv`, `atomic-execution-log.csv`) into
+`eval/results/w9-pilot-proto/`: append Kali's `ground-truth.csv` rows (without its header) to
+the Windows one so the folder has one file. Kali's file is in `/root/lab/results/`.
+
+**Pass B: Wazuh**, from a fresh revert to `ready`. Mac: prototype `docker compose down`, Wazuh up
+(`lab/wazuh/README.md`). Endpoints: Windows `Start-Service WazuhSvc`, Kali
+`sudo systemctl start wazuh-agent`; check both agents are active in the dashboard. Run the same
+commands with `-RunId w9-pilot-wazuh`, then export as section 2 into
+`~/Documents/Licenta/lab-local/w9-pilot-wazuh-alerts.json` and copy the ground truth into
+`eval/results/w9-pilot-wazuh/`.
+
+**Match** (section 3; add the prototype's Kali host name to `lab/hosts.csv` if missing):
+
+```bash
+python -m eval.match_alerts eval/results/w9-pilot-proto/ground-truth.csv \
+    --siem prototype eval/results/w9-pilot-proto/alerts-prototype.csv
+python -m eval.match_alerts eval/results/w9-pilot-wazuh/ground-truth.csv \
+    --siem wazuh ~/Documents/Licenta/lab-local/w9-pilot-wazuh-alerts.json
+```
+
+Expected for the prototype: T1685.005 test 1 ("Clear Logs") is missed, because it clears only
+logs the rule does not watch; tests 2 and 4 clear Security (1102); T1110.001 gives three alerts
+(three wrong guesses before `password123`). Send Claude both match outputs, the duplicate check,
+and the clock offsets.

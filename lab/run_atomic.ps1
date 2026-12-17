@@ -9,6 +9,9 @@
   own UTC clock. The Invoke-AtomicTest execution log is kept as atomic-execution-log.csv,
   minus its "IP Address" column (lab IPs never go into git).
 
+  Optional column input_args: a JSON object passed as -InputArgs to the test and its cleanup,
+  e.g. to point a test that downloads its script at a local copy (passes run offline).
+
   Runs under PowerShell 7 on Kali and Windows PowerShell 5.1 or 7 on Windows. Needs Invoke-AtomicRedTeam and the atomics
   folder installed (lab/atomic/README.md).
 
@@ -16,7 +19,7 @@
   powershell -ExecutionPolicy Bypass -File run_atomic.ps1 -Tests w5-checkpoint.csv -RunId w5-checkpoint-proto -Endpoint win
 #>
 param(
-    [Parameter(Mandatory)] [string] $Tests,          # CSV: technique,test_guid,endpoint,set
+    [Parameter(Mandatory)] [string] $Tests,          # CSV: technique,test_guid,endpoint,set[,input_args]
     [Parameter(Mandatory)] [string] $RunId,
     [Parameter(Mandatory)] [ValidateSet('win', 'lin')] [string] $Endpoint,
     [string] $OutDir = (Join-Path (Get-Location) "results/$RunId"),
@@ -40,10 +43,12 @@ $i = 0
 foreach ($t in $rows) {
     $i++
     Write-Host "[$i/$($rows.Count)] $($t.technique) $($t.test_guid)"
+    $inputArgs = @{}
+    if ($t.input_args) { ($t.input_args | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $inputArgs[$_.Name] = $_.Value } }
     $start = UtcNow
     try {
         Invoke-AtomicTest $t.technique -TestGuids $t.test_guid -ExecutionLogPath $rawLog `
-            -TimeoutSeconds $TimeoutSeconds
+            -TimeoutSeconds $TimeoutSeconds -InputArgs $inputArgs
     } catch {
         Write-Warning "Test failed to start: $_"
     }
@@ -54,7 +59,8 @@ foreach ($t in $rows) {
     Start-Sleep -Seconds $GapSeconds
     $cleanupOk = $true
     try {
-        Invoke-AtomicTest $t.technique -TestGuids $t.test_guid -Cleanup -TimeoutSeconds $TimeoutSeconds
+        Invoke-AtomicTest $t.technique -TestGuids $t.test_guid -Cleanup -TimeoutSeconds $TimeoutSeconds `
+            -InputArgs $inputArgs
     } catch {
         $cleanupOk = $false
         Write-Warning "Cleanup failed: $_"
