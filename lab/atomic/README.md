@@ -349,7 +349,9 @@ The VM is offline in `ready`, so the files come from the Mac over the lab networ
    take a new `ready`.
 
 **Also clear the Fluent Bit buffer in Kali `ready`** (friction 8.4): before `poweroff`, run
-`systemctl stop fluent-bit; rm -rf /var/lib/fluent-bit/buffer/*` and add the open-file limit the
+`systemctl stop fluent-bit; rm -rf /var/lib/fluent-bit/buffer/* /var/lib/fluent-bit/*.db` (the
+`.db` files hold the read offsets; without them the agent starts at the end of each log, so a pass
+never replays older lines, friction 8.6) and add the open-file limit the
 installer now sets: `printf '[Service]\nLimitNOFILE=65536\n' >
 /etc/systemd/system/fluent-bit.service.d/nofile.conf; systemctl daemon-reload`. Cap the journal so
 an agent error loop cannot fill the disk again (friction 8.5): `mkdir -p
