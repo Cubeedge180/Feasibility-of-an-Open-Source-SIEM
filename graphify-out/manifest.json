@@ -576,9 +576,9 @@
     "semantic_hash": "0ae48dad7b368f019604a576b56265bc"
   },
   "docs/lab-phase-plan.md": {
-    "mtime": 1797523391.6385217,
-    "seen": 1797525906.9143853,
-    "ast_hash": "e4bed764974e3d5db0845c5199f7df72",
+    "mtime": 1797618635.914809,
+    "seen": 1797618644.1081061,
+    "ast_hash": "719197afb559dd7b67b9e6c113ae4b23",
     "semantic_hash": ""
   },
   "docs/project/README.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "docs/thesis/setup-friction-log.md": {
-    "mtime": 1797525895.0500045,
-    "seen": 1797525906.914397,
-    "ast_hash": "75c0c18f4bfe1a64cca4613aa9123250",
+    "mtime": 1797616153.844649,
+    "seen": 1797618644.108125,
+    "ast_hash": "c8aa2522fb51750408d791b4987dd845",
     "semantic_hash": ""
   },
   "eval/build_attack_map.py": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1797525886.690467,
-    "seen": 1797525906.914403,
-    "ast_hash": "55b666e960c32b722d6ee8b616333324",
+    "mtime": 1797605185.3734825,
+    "seen": 1797618644.108138,
+    "ast_hash": "f769c391011c046f88ac64d4891af842",
     "semantic_hash": ""
   },
   "lab/build_attack_matrix.py": {
@@ -873,6 +873,18 @@
     "mtime": 1797523391.646719,
     "seen": 1797525906.9143212,
     "ast_hash": "3ae309a58b0b4b29a3466fd74540d147",
+    "semantic_hash": ""
+  },
+  "eval/results/w9-pilot-proto-2/run.md": {
+    "mtime": 1797618635.9193728,
+    "seen": 1797618644.1081283,
+    "ast_hash": "5a0c1818de8ba67c81221ee13e759882",
+    "semantic_hash": ""
+  },
+  "eval/results/w9-pilot-wazuh/run.md": {
+    "mtime": 1797618635.9167063,
+    "seen": 1797618644.10813,
+    "ast_hash": "8fc01e1faec4641efe42235d12a500e3",
     "semantic_hash": ""
   }
 }
