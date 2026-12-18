@@ -206,6 +206,10 @@ matcher and reports one MTTD per test (pilot, not a result).
 Decided 2026-12-17: dev tests of T1685.005 (win) and T1110.001 (lin), prototype pass then a
 Wazuh pass from a fresh revert, to rehearse the April run order early. Steps:
 `lab/atomic/README.md` section 8.
+Done early, 2026-12-18 (checkpoint met): prototype 3/4 matched (MTTD 3.0-21.8 s; the System-only
+log clear has no rule), Wazuh 4/4 (MTTD 0.3-6.4 s) with about 1,190 unrelated alerts during the
+pass against 0 for the prototype. Results and notes: `eval/results/w9-pilot-proto-2/`,
+`eval/results/w9-pilot-wazuh/`. Friction 8.2-8.6.
 
 **W10 (Jan 4-10): triage of one alert end to end.** Ollama native on the Mac,
 bound to the UTM-network address only. Claude wires triage to the stored alert

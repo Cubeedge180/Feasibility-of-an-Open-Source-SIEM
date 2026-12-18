@@ -3,7 +3,7 @@
 - Date: 2026-12-18, start_utc 2026-12-18T17:56:24Z (both agents Active in the dashboard).
 - Snapshots: win `ready` (2026-12-15), lin `ready` (retaken 2026-12-18 after emptying the 40 GB syslog, friction 8.5).
 - Tests: same as w9-pilot-proto-2: dev tests of T1685.005 (win, 3) and T1110.001 (lin, 1), 5 min gap.
-- Clock offsets: to fill in.
+- Clock offsets: win +0.09 s (w32tm stripchart vs Mac lab NTP), lin +0.00004 s (chronyc).
 - Alerts export: `~/Documents/Licenta/lab-local/w9-pilot-wazuh-alerts.json` (holds lab IPs, not committed).
 
 Result: 4/4 matched. MTTD and alerts in each test's window:
