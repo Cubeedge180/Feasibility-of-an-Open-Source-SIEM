@@ -1,0 +1,9 @@
+alert_id,created_at,host,technique_ids,rule
+9,2026-12-18 14:25:58.350997+00,kali,{T1110.001},Wrong Password Given to sudo
+10,2026-12-18 14:25:58.35483+00,kali,{T1110.001},Wrong Password Given to sudo
+11,2026-12-18 14:25:58.357189+00,kali,{T1110.001},Wrong Password Given to sudo
+12,2026-12-18 14:27:40.327094+00,kali,{T1110.001},Wrong Password Given to sudo
+13,2026-12-18 14:27:43.354358+00,kali,{T1110.001},Wrong Password Given to sudo
+14,2026-12-18 14:27:47.336461+00,kali,{T1110.001},Wrong Password Given to sudo
+15,2026-12-18 14:32:25.364302+00,WIN-FAL15CO279S,{T1685.005},Windows Security Event Log Cleared
+16,2026-12-18 14:37:37.263111+00,WIN-FAL15CO279S,{T1685.005},Windows Security Event Log Cleared

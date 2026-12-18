@@ -1,0 +1,5 @@
+run_id,technique,test_guid,endpoint,set,start_utc,exit_code,siem,alerts,first_alert_id,first_alert_utc,first_alert_rule,mttd_s
+w9-pilot-proto-2,T1685.005,e6abb60e-26b8-41da-8aae-0c35174b0967,win,dev,2026-12-18 14:27:11.797000+00:00,0,prototype,0,,,,
+w9-pilot-proto-2,T1685.005,b13e9306-3351-4b4b-a6e8-477358b0b498,win,dev,2026-12-18 14:32:13.363000+00:00,0,prototype,1,15,2026-12-18 14:32:25.364302+00:00,Windows Security Event Log Cleared,12.001302
+w9-pilot-proto-2,T1685.005,83dac837-5685-45ed-b10b-9f047572100b,win,dev,2026-12-18 14:37:15.473000+00:00,0,prototype,1,16,2026-12-18 14:37:37.263111+00:00,Windows Security Event Log Cleared,21.790111
+w9-pilot-proto-2,T1110.001,ba1bf0b6-f32b-4db0-b7cc-d78cacc76700,lin,dev,2026-12-18 14:27:37.301000+00:00,0,prototype,3,12,2026-12-18 14:27:40.327094+00:00,Wrong Password Given to sudo,3.026094

@@ -1,0 +1,4 @@
+alert_id,time,host,techniques,rule
+9,2026-12-18 14:25:58.350997+00:00,kali,T1110.001,Wrong Password Given to sudo
+10,2026-12-18 14:25:58.354830+00:00,kali,T1110.001,Wrong Password Given to sudo
+11,2026-12-18 14:25:58.357189+00:00,kali,T1110.001,Wrong Password Given to sudo

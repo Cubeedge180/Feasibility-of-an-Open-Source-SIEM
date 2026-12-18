@@ -276,8 +276,8 @@
     "semantic_hash": "ff6945cf60ab435fff1c8ea1ae0dd60b"
   },
   "tests/test_ingest.py": {
-    "mtime": 1797521382.336672,
-    "seen": 1797521558.3906877,
+    "mtime": 1797523391.646719,
+    "seen": 1797525906.914332,
     "ast_hash": "b744c8004784c0c349f86261d5caa146",
     "semantic_hash": ""
   },
@@ -576,9 +576,9 @@
     "semantic_hash": "0ae48dad7b368f019604a576b56265bc"
   },
   "docs/lab-phase-plan.md": {
-    "mtime": 1797521548.3789032,
-    "seen": 1797521558.3907397,
-    "ast_hash": "e4bed764974e3d5db0845c5199f7df72",
+    "mtime": 1797618635.914809,
+    "seen": 1797618644.1081061,
+    "ast_hash": "719197afb559dd7b67b9e6c113ae4b23",
     "semantic_hash": ""
   },
   "docs/project/README.md": {
@@ -624,8 +624,8 @@
     "semantic_hash": "00bf1740ce80740e355debd7287e4a53"
   },
   "docs/thesis/decision-log.md": {
-    "mtime": 1797521540.4153552,
-    "seen": 1797521558.390747,
+    "mtime": 1797523391.6385217,
+    "seen": 1797525906.9143937,
     "ast_hash": "e9d626de7c5c6ada9231835bd7cd63e7",
     "semantic_hash": ""
   },
@@ -726,10 +726,10 @@
     "semantic_hash": "5bce68c4bbd611c4e42b2f3107e558c3"
   },
   "agent/linux/install.sh": {
-    "mtime": 1797521166.343565,
-    "seen": 1797521558.3906357,
-    "ast_hash": "9a4aa3eefbdf86a42609f2736025f2e7",
-    "semantic_hash": "9a4aa3eefbdf86a42609f2736025f2e7"
+    "mtime": 1797525725.6566157,
+    "seen": 1797525906.914273,
+    "ast_hash": "6cff0f8ee5011b8ec4b67691f9e7ed6b",
+    "semantic_hash": ""
   },
   "agent/windows/install.ps1": {
     "mtime": 1797521166.3436139,
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "docs/thesis/setup-friction-log.md": {
-    "mtime": 1797521540.4150836,
-    "seen": 1797521558.39075,
-    "ast_hash": "795264f03d90f778c02da7987ee83f20",
+    "mtime": 1797616153.844649,
+    "seen": 1797618644.108125,
+    "ast_hash": "c8aa2522fb51750408d791b4987dd845",
     "semantic_hash": ""
   },
   "eval/build_attack_map.py": {
@@ -822,8 +822,8 @@
     "semantic_hash": ""
   },
   "lab/run_atomic.ps1": {
-    "mtime": 1797521405.496828,
-    "seen": 1797521558.390667,
+    "mtime": 1797523391.6425216,
+    "seen": 1797525906.914308,
     "ast_hash": "e8ceda4607f4af5fb74b84c16fba36e5",
     "semantic_hash": ""
   },
@@ -840,39 +840,51 @@
     "semantic_hash": ""
   },
   "lab/atomic/README.md": {
-    "mtime": 1797521548.3882158,
-    "seen": 1797521558.3907547,
-    "ast_hash": "c451ef1a8fda332efa05f1b68adc55d5",
+    "mtime": 1797605185.3734825,
+    "seen": 1797618644.108138,
+    "ast_hash": "f769c391011c046f88ac64d4891af842",
     "semantic_hash": ""
   },
   "lab/build_attack_matrix.py": {
-    "mtime": 1797521453.5224524,
-    "seen": 1797521558.3906643,
+    "mtime": 1797523391.6425216,
+    "seen": 1797525906.9143052,
     "ast_hash": "f3b16587bc24bbbf39c63b9ed41cc820",
     "semantic_hash": ""
   },
   "tests/test_build_attack_matrix.py": {
-    "mtime": 1797521453.5224524,
-    "seen": 1797521558.3906858,
+    "mtime": 1797523391.646719,
+    "seen": 1797525906.9143295,
     "ast_hash": "4afb9b14f7c83d3c82014b06e1e9534b",
     "semantic_hash": ""
   },
   "rules/credential_access/lin_sudo_password_guessing.yml": {
-    "mtime": 1797521341.1624482,
-    "seen": 1797521558.390676,
+    "mtime": 1797523391.6425216,
+    "seen": 1797525906.914318,
     "ast_hash": "77989c1c562f574155794d09e839f8d8",
     "semantic_hash": ""
   },
   "rules/tests/lin_sudo_password_guessing/negative.json": {
-    "mtime": 1797521319.5227373,
-    "seen": 1797521558.390678,
+    "mtime": 1797523391.6425216,
+    "seen": 1797525906.9143202,
     "ast_hash": "eef1d288ba1151da5add5bd957feb372",
     "semantic_hash": ""
   },
   "rules/tests/lin_sudo_password_guessing/positive.json": {
-    "mtime": 1797521319.521266,
-    "seen": 1797521558.3906791,
+    "mtime": 1797523391.646719,
+    "seen": 1797525906.9143212,
     "ast_hash": "3ae309a58b0b4b29a3466fd74540d147",
+    "semantic_hash": ""
+  },
+  "eval/results/w9-pilot-proto-2/run.md": {
+    "mtime": 1797618635.9193728,
+    "seen": 1797618644.1081283,
+    "ast_hash": "5a0c1818de8ba67c81221ee13e759882",
+    "semantic_hash": ""
+  },
+  "eval/results/w9-pilot-wazuh/run.md": {
+    "mtime": 1797618635.9167063,
+    "seen": 1797618644.10813,
+    "ast_hash": "8fc01e1faec4641efe42235d12a500e3",
     "semantic_hash": ""
   }
 }

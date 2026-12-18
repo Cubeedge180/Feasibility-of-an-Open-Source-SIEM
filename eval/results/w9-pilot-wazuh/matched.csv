@@ -1,0 +1,5 @@
+run_id,technique,test_guid,endpoint,set,start_utc,exit_code,siem,alerts,first_alert_id,first_alert_utc,first_alert_rule,mttd_s
+w9-pilot-wazuh,T1685.005,e6abb60e-26b8-41da-8aae-0c35174b0967,win,dev,2026-12-18 17:57:09.264000+00:00,0,wazuh,1,1797616630.224021,2026-12-18 17:57:10.362000+00:00,63104 A Windows log file was cleared,1.098
+w9-pilot-wazuh,T1685.005,b13e9306-3351-4b4b-a6e8-477358b0b498,win,dev,2026-12-18 18:02:11.238000+00:00,0,wazuh,8,1797616932.291076,2026-12-18 18:02:12.346000+00:00,63104 A Windows log file was cleared,1.108
+w9-pilot-wazuh,T1685.005,83dac837-5685-45ed-b10b-9f047572100b,win,dev,2026-12-18 18:07:13.496000+00:00,0,wazuh,454,1797617233.344952,2026-12-18 18:07:13.845000+00:00,63104 A Windows log file was cleared,0.349
+w9-pilot-wazuh,T1110.001,ba1bf0b6-f32b-4db0-b7cc-d78cacc76700,lin,dev,2026-12-18 17:57:44.707000+00:00,0,wazuh,6,1797616671.252408,2026-12-18 17:57:51.060000+00:00,5557 unix_chkpwd: Password check failed.,6.353

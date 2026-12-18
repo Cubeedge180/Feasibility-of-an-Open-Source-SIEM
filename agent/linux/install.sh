@@ -58,10 +58,13 @@ sed -e "s/@INGEST_HOST@/$ingest_host/" -e "s/@INGEST_PORT@/$ingest_port/" \
 chmod 600 "$CONF"
 /opt/fluent-bit/bin/fluent-bit -c "$CONF" --dry-run
 
-# Pin the unit to this config whatever the package's default file is.
+# Pin the unit to this config whatever the package's default file is. After a long ingest outage
+# the disk buffer holds thousands of chunks, one open file each at start; the default limit of
+# 1024 stopped all shipping (friction 8.4).
 install -d /etc/systemd/system/fluent-bit.service.d
 cat > /etc/systemd/system/fluent-bit.service.d/siem.conf <<UNIT
 [Service]
+LimitNOFILE=65536
 ExecStart=
 ExecStart=/opt/fluent-bit/bin/fluent-bit -c $CONF
 UNIT

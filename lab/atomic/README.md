@@ -331,14 +331,14 @@ the new run list and that copy. Windows `ready` stays as it is: no Windows test 
 The VM is offline in `ready`, so the files come from the Mac over the lab network.
 
 1. **Mac**, in the repo (after `git pull`), serve only `lab/`, only on the UTM address:
-   `python3 -m http.server 8000 --bind <mac-ip> --directory lab` (allow it if macOS asks).
+   `python3 -m http.server 8080 --bind <mac-ip> --directory lab` (allow it if macOS asks). Not 8000: ingest listens there.
 2. **Kali**: revert to `ready`, boot, then in a terminal:
 
    ```bash
    sudo -i
    cd /root/lab
-   curl -fO http://<mac-ip>:8000/run_atomic.ps1
-   curl -fO http://<mac-ip>:8000/atomic/attack-run.csv
+   curl -fO http://<mac-ip>:8080/run_atomic.ps1
+   curl -fO http://<mac-ip>:8080/atomic/attack-run.csv
    install -D -m 644 /root/AtomicRedTeam/atomics/T1110.001/src/sudo_bruteforce.sh /usr/local/share/atomic/sudo_bruteforce.sh
    sudo -u nobody curl -s file:///usr/local/share/atomic/sudo_bruteforce.sh | head -3   # must print the script
    grep -c ba1bf0b6 attack-run.csv                                                      # must print 1
@@ -347,6 +347,18 @@ The VM is offline in `ready`, so the files come from the Mac over the lab networ
 
 3. **Mac**: Ctrl+C the server. **Kali**: `poweroff`. In UTM delete the old `ready` on lin and
    take a new `ready`.
+
+**Also clear the Fluent Bit buffer in Kali `ready`** (friction 8.4): before `poweroff`, run
+`systemctl stop fluent-bit; rm -rf /var/lib/fluent-bit/buffer/* /var/lib/fluent-bit/*.db` (the
+`.db` files hold the read offsets; without them the agent starts at the end of each log, so a pass
+never replays older lines, friction 8.6) and add the open-file limit the
+installer now sets: `printf '[Service]\nLimitNOFILE=65536\n' >
+/etc/systemd/system/fluent-bit.service.d/nofile.conf; systemctl daemon-reload`. Cap the journal so
+an agent error loop cannot fill the disk again (friction 8.5): `mkdir -p
+/etc/systemd/journald.conf.d; printf '[Journal]\nSystemMaxUse=500M\n' >
+/etc/systemd/journald.conf.d/size.conf`. Check `df -h /` before `poweroff`. Keep one VM
+running while the other is reverted: the Mac's UTM address, which ingest binds to, exists only
+while a VM runs.
 
 ## 8. W9 pilot: first end-to-end MTTD (dev set, both SIEMs)
 
@@ -362,10 +374,13 @@ Windows check `(Get-MpComputerStatus).RealTimeProtectionEnabled` is `False`. Wri
 (`lab/check_clocks.md`), commit and snapshot names into `eval/results/<run>/run.md` on the Mac.
 
 **Pass A: prototype.** Mac: `docker compose -p single-node down` (Wazuh), then in the repo
-`docker compose up -d --build` (the build picks up the new rule). Check both rules are loaded
-and note the start time:
+`docker compose up -d --build` (the build picks up the new rule). A VM must already be running:
+ingest binds to the Mac's UTM address, which exists only while a VM runs; otherwise ingest stays
+`Created` and never starts (friction 8.3). `docker compose ps` must show ingest `Up`. Check both
+rules are loaded and note the start time:
 
 ```bash
+docker compose ps
 docker compose exec -T postgres psql -U siem -d siem -c "SELECT title FROM rules"
 date -u +%Y-%m-%dT%H:%M:%SZ        # <start_utc>
 ```
