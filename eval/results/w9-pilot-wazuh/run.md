@@ -22,3 +22,10 @@ Notes:
   each clear raises its own alert). The prototype raised 1.
 - unmatched-alerts.csv holds every alert in alerts.json since the Wazuh install, not only this
   pass. Checked: no lab IPs in it (`grep -c 192.168` = 0).
+
+Unmatched alerts from start_utc on (noise during the pass; top 10 by rule, about 1,190 in all):
+1,125 x 92032 Suspicious Windows cmd shell execution (mostly the Atomic runner itself), 18 x 81101
+Attached USB Storage (UTM virtual devices), 12 x 61102 Windows System error, 10 x 1007 File system
+full, 5 x 61634 and 5 x 61618 Sysmon suspicious process (taskhost, svchost), 5 x 5501 and 4 x 5502
+PAM session, 4 x 92052 cmd started by abnormal process, 4 x 60608. The prototype raised 0 unmatched
+alerts in its pass (only the 3 stale replays, friction 8.6). Input for RQ1 noise (F4).
