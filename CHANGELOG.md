@@ -8,6 +8,10 @@ No measured results exist yet; entries describe code, documents and lab setup on
 
 ## Unreleased (open pull requests)
 
+- **Week 10 triage of a stored alert** (this PR, D22): `python -m triage.run` triages one alert
+  from the database in conditions C1-C4 and saves each output to `outputs.jsonl` and
+  `triage_outputs`; first prompt `triage/prompts/triage_v1.txt`; context size fixed and recorded;
+  PostgreSQL published on localhost only; the T1110.001 playbook covers remote and local guessing.
 - **Remaining fixes from the 2026-11-23 audit** (this PR): migration 0006 ties an approval to a
   playbook for the alert's own technique and drops the unused `detect.watermarks`; the ingest
   service applies missing migrations at start (`db/migrate.py`), so existing lab databases get

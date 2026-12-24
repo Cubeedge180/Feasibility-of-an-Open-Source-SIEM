@@ -12,6 +12,8 @@ instead of writing its own, and a script can check what it cited.
 Rules checked by `tests/test_playbooks.py`:
 
 - Every ATT&CK technique tagged on a Sigma rule in `rules/` has a playbook.
+- A step with `case: remote` or `case: local` fits only that form of the technique (T1110.001
+  covers SSH/RDP and sudo guessing, D22); a step without `case` always fits.
 - Step ids are `<technique>-<n>` and unique.
 - A step with `destructive: true` or a `response_action` must have
   `requires_approval: true`. The model can only propose these; nothing runs

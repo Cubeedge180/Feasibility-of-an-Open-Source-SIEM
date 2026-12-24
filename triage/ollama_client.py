@@ -24,6 +24,9 @@ import httpx
 from triage.validate_output import SCHEMA
 
 DEFAULT_SEED = 20261014
+# Ollama's default context depends on the machine's memory, so it is fixed here. One alert plus
+# one playbook plus the answer fits; `truncate: false` turns an overflow into an error.
+NUM_CTX = 8192
 CONDITIONS = {"C1", "C2", "C3", "C4"}
 
 
@@ -91,8 +94,8 @@ def run_info(
 
 
 def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -> dict[str, Any]:
-    """The /api/chat body. Temperature, seed and thinking off (D20: qwen3:8b would otherwise
-    reason before answering) are fixed here, not by the caller."""
+    """The /api/chat body. Temperature, seed, context size and thinking off (D20: qwen3:8b would
+    otherwise reason before answering) are fixed here, not by the caller."""
     return {
         "model": model,
         "messages": [
@@ -102,7 +105,8 @@ def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -
         "format": SCHEMA,
         "stream": False,
         "think": False,
-        "options": {"temperature": 0, "seed": seed},
+        "truncate": False,
+        "options": {"temperature": 0, "seed": seed, "num_ctx": NUM_CTX},
     }
 
 
@@ -129,8 +133,10 @@ def triage(
     started = time.monotonic()
     response = client.post("/api/chat", json=body)
     latency_ms = round((time.monotonic() - started) * 1000)
-    response.raise_for_status()
-    raw = response.json()["message"]["content"]
+    if response.is_error:  # Ollama explains the refusal (schema, context size) in the body
+        raise RuntimeError(f"Ollama answered {response.status_code}: {response.text[:500]}")
+    reply = response.json()
+    raw = reply["message"]["content"]
     try:
         output = json.loads(raw)
     except json.JSONDecodeError:
@@ -151,6 +157,8 @@ def triage(
         "latency_ms": latency_ms,
         "seed": info.seed,
         "temperature": 0,
+        "num_ctx": NUM_CTX,
+        "done_reason": reply.get("done_reason"),  # "length" = answer cut off
         "think": False,
         "git_commit": info.git_commit,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),

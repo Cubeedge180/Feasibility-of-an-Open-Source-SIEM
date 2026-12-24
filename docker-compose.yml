@@ -28,14 +28,16 @@ services:
       retries: 3
     restart: unless-stopped
 
-  # Event, alert, triage and audit store. Not published on any host port: only services on
-  # the compose network reach it. db/migrations runs once, when the data volume is first created.
+  # Event, alert, triage and audit store. Published on localhost only, for
+  # triage.run on the Mac (D22); the VMs and the network cannot reach it. db/migrations runs once, when the data volume is first created.
   postgres:
     image: postgres:17.11-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
     environment:
       POSTGRES_DB: siem
       POSTGRES_USER: siem
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-siem-dev-only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./db/migrations:/docker-entrypoint-initdb.d:ro

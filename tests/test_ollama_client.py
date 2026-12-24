@@ -45,16 +45,17 @@ def prompt(tmp_path: Path) -> Path:
 
 def test_request_fixes_temperature_seed_and_schema() -> None:
     body = chat_request(MODEL, "sys", "alert", seed=7)
-    assert body["options"] == {"temperature": 0, "seed": 7}
+    assert body["options"] == {"temperature": 0, "seed": 7, "num_ctx": 8192}
     assert body["format"] == ollama_client.SCHEMA
     assert body["stream"] is False
+    assert body["truncate"] is False  # an input that does not fit is an error, never cut silently
     assert body["think"] is False  # qwen3:8b runs with thinking off (D20)
 
 
 def test_triage_record_has_reproducibility_metadata(info: RunInfo, prompt: Path) -> None:
     sent: list[dict[str, Any]] = []
     record = triage(_client(sent), info, prompt, "alert text", "A1", "C3", run=1)
-    assert sent[0]["options"] == {"temperature": 0, "seed": 7}
+    assert sent[0]["options"] == {"temperature": 0, "seed": 7, "num_ctx": 8192}
     assert record["output"] == {"alert_id": "A1"}
     assert record["model_digest"] == DIGEST
     assert record["think"] is False
@@ -96,3 +97,12 @@ def test_run_info_refuses_dirty_tree(monkeypatch: pytest.MonkeyPatch) -> None:
         run_info(_client([]), MODEL, seed=7)
     got = run_info(_client([]), MODEL, seed=7, allow_dirty=True)
     assert got.git_commit == "deadbeef-dirty"
+
+
+def test_ollama_error_text_reaches_the_user(info: RunInfo, prompt: Path) -> None:
+    def refuse(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": "prompt exceeds context length"})
+
+    client = httpx.Client(base_url="http://ollama.test", transport=httpx.MockTransport(refuse))
+    with pytest.raises(RuntimeError, match="exceeds context length"):
+        triage(client, info, prompt, "x", "A1", "C1", run=1)

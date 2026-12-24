@@ -212,9 +212,10 @@ pass against 0 for the prototype. Results and notes: `eval/results/w9-pilot-prot
 `eval/results/w9-pilot-wazuh/`. Friction 8.2-8.6.
 
 **W10 (Jan 4-10): triage of one alert end to end.** Ollama native on the Mac,
-bound to the UTM-network address only. Claude wires triage to the stored alert
+bound to localhost only (D22; first planned on the UTM-network address). Claude wires triage to the stored alert
 with temperature 0 and a fixed seed, and checks that the results file records
-model digest, prompt hash, seed, condition, run, commit.
+model digest, prompt hash, seed, condition, run, commit. Command: `python -m triage.run`, steps in
+`triage/README.md`. The W10 test alert is a T1685.005 log clear and stays out of the W11 set.
 
 **W11 (Jan 11-17): pilot alert set.** 10 alerts from dev-set runs (about 8
 attack + 2 benign). Lucian writes the reference labels **before** looking at
