@@ -26,6 +26,11 @@ SCHEMA = json.loads(
 )
 
 
+def _is_list_number(step_id: str) -> bool:
+    """Without a playbook the model numbers its own steps "1", "2": not an invented fact (D23)."""
+    return step_id.isdecimal()
+
+
 def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list[str]:
     """Problems with the output; an empty list means it passed every check.
 
@@ -51,7 +56,7 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
     cited = set()
     for step in output["steps"]:
         step_id = step["playbook_step_id"]
-        if step_id is None:
+        if step_id is None or (not playbooks and _is_list_number(step_id)):
             continue
         if step_id not in known:
             problems.append(f"step id {step_id!r} is not in the given playbooks")
@@ -61,7 +66,7 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
     if action is not None:
         step_id = action["playbook_step_id"]
         if not playbooks:
-            if step_id is not None:
+            if step_id is not None and not _is_list_number(step_id):
                 problems.append(f"proposed action cites step {step_id!r} but no playbook was given")
         elif step_id not in known:
             problems.append(f"proposed action cites unknown step {step_id!r}")

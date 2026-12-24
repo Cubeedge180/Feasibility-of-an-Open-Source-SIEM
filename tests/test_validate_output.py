@@ -65,3 +65,20 @@ def test_no_playbook_condition_flags_cited_action_step():
         s["playbook_step_id"] = None
     out["proposed_action"]["playbook_step_id"] = "T9999-1"
     assert any("T9999-1" in p for p in check(out, ALERT, []))
+
+
+def test_no_playbook_condition_accepts_plain_list_numbers():
+    # qwen3:8b numbers its own steps when no playbook is given (D23).
+    out = copy.deepcopy(GOOD)
+    out["steps"][0]["playbook_step_id"] = "1"
+    out["steps"][1]["playbook_step_id"] = "2"
+    out["proposed_action"]["playbook_step_id"] = "2"
+    assert check(out, ALERT, []) == []
+    # With a playbook, a plain number still cites a step that does not exist.
+    assert any("'1'" in p for p in check(out, ALERT, [PLAYBOOK]))
+
+
+def test_no_playbook_condition_still_flags_an_invented_playbook_id():
+    out = copy.deepcopy(GOOD)
+    out["proposed_action"] = None
+    assert any("T1685.005-1" in p for p in check(out, ALERT, []))

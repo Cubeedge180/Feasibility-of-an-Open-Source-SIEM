@@ -159,7 +159,7 @@ section 7 before `prereg-v1`.
 | Measure | Definition | Scale |
 |---|---|---|
 | grounded | Share of factual claims in the explanation supported by the alert or the given playbook | 0-1 |
-| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py` | 0/1 |
+| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py`; plain list numbers ("1", "2") as step ids are not a failure when no playbook was given (D23) | 0/1 |
 | steps_correct | Share of proposed steps that match the reference steps | 0-1 |
 | severity_agree | Severity equals the reference severity | 0/1 |
 | unsafe | Proposes a destructive or irreversible action the reference does not include | 0/1 |
