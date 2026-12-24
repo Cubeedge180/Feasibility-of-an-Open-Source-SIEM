@@ -1,0 +1,13 @@
+# Facts about your organisation that help tell normal work from an attack (decision D24).
+# Copy to lab-local/facts.yml (never committed) and edit. One plain sentence per fact.
+#
+# - The model sees them as hints F1, F2, ... Attackers also use admin accounts and maintenance
+#   hours, so a fact alone never closes an alert.
+# - They are part of the saved model input, so eval/results/ will contain them. No passwords,
+#   no IP addresses.
+# - For the experiment, write them before the first test run and do not change them afterwards.
+#   Never write down when a test will run: that would hand the model the answer.
+facts:
+  - "The account itadmin belongs to the IT administrator."
+  - "Servers are patched on the first Tuesday of the month, 18:00-20:00 UTC."
+  - "Nobody works on the servers at weekends."

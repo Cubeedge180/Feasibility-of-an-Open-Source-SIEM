@@ -20,6 +20,7 @@ SAMPLES = Path(__file__).parent / "samples"
 TOKEN = "test-token-not-secret"
 DIGEST = "a" * 64
 COMMIT = "b" * 40
+FACTS = [{"ref": "F1", "text": "The account itadmin belongs to the IT administrator."}]
 SUDO_LINE = (
     "2026-12-17T16:00:03.200000+02:00 kali sudo:      art : 1 incorrect password attempt ;"
     " TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/whoami"
@@ -55,6 +56,7 @@ def _output(alert_id: str, step: str | None) -> dict[str, Any]:
         "severity": "high",
         "assessment": "uncertain",
         "cited_fields": ["EventID"],
+        "evidence": [],
         "steps": [{"action": "Find who cleared the log.", "playbook_step_id": step}],
         "proposed_action": None,
     }
@@ -81,7 +83,7 @@ def _inputs(chats: list[dict[str, Any]]) -> list[str]:
 
 def test_all_conditions_are_stored_in_database_and_results_file(conn, tmp_path: Path):
     client = _ollama(_output("1", None), [])
-    triage_alert(conn, client, 1, ["C1", "C2", "C3", "C4"], runs=2, out_dir=tmp_path)
+    triage_alert(conn, client, 1, ["C1", "C2", "C3", "C4"], runs=2, out_dir=tmp_path, facts=FACTS)
 
     lines = (tmp_path / "outputs.jsonl").read_text().splitlines()
     records = [json.loads(line) for line in lines]
@@ -108,7 +110,7 @@ def test_all_conditions_are_stored_in_database_and_results_file(conn, tmp_path: 
 def test_conditions_differ_only_in_alert_form_and_playbook(conn, tmp_path: Path):
     chats: list[dict[str, Any]] = []
     client = _ollama(_output("1", None), chats)
-    triage_alert(conn, client, 1, ["C1", "C2", "C3", "C4"], runs=1, out_dir=tmp_path)
+    triage_alert(conn, client, 1, ["C1", "C2", "C3", "C4"], runs=1, out_dir=tmp_path, facts=FACTS)
 
     c1, c2, c3, c4 = _inputs(chats)
     playbook = Path("playbooks/T1685.005.yml").read_text()
@@ -123,7 +125,7 @@ def test_linux_alert_names_host_and_time_in_both_forms(conn, tmp_path: Path):
     # auth.log fields hold only program and message; host and time are on the stored event.
     chats: list[dict[str, Any]] = []
     client = _ollama({**_output("2", None), "cited_fields": ["host.name"]}, chats)
-    triage_alert(conn, client, 2, ["C1", "C3"], runs=1, out_dir=tmp_path)
+    triage_alert(conn, client, 2, ["C1", "C3"], runs=1, out_dir=tmp_path, facts=FACTS)
 
     c1, c3 = _inputs(chats)
     assert '"host.name": "kali"' in c1 and '"@timestamp": "2026-12-17T14:00:03.200000+00:00"' in c1
@@ -141,7 +143,7 @@ def test_linux_alert_names_host_and_time_in_both_forms(conn, tmp_path: Path):
     ids=["not-json", "wrong-shape", "invented-step"],
 )
 def test_bad_output_is_kept_with_its_errors(conn, tmp_path, content, schema_valid, error):
-    triage_alert(conn, _ollama(content, []), 1, ["C4"], runs=1, out_dir=tmp_path)
+    triage_alert(conn, _ollama(content, []), 1, ["C4"], runs=1, out_dir=tmp_path, facts=FACTS)
 
     [(valid, [first, *_])] = conn.execute(
         "SELECT schema_valid, validation_errors FROM triage_outputs"
@@ -154,12 +156,12 @@ def test_bad_output_is_kept_with_its_errors(conn, tmp_path, content, schema_vali
 def test_repeating_a_stored_run_is_refused_before_the_model_is_called(conn, tmp_path: Path):
     chats: list[dict[str, Any]] = []
     client = _ollama(_output("1", None), chats)
-    triage_alert(conn, client, 1, ["C1"], runs=1, out_dir=tmp_path)
+    triage_alert(conn, client, 1, ["C1"], runs=1, out_dir=tmp_path, facts=FACTS)
     with pytest.raises(ValueError, match="C1 run 1"):
-        triage_alert(conn, client, 1, ["C3", "C1"], runs=1, out_dir=tmp_path)
+        triage_alert(conn, client, 1, ["C3", "C1"], runs=1, out_dir=tmp_path, facts=FACTS)
     assert len(chats) == 1
 
 
 def test_unknown_alert_is_an_error(conn, tmp_path: Path):
     with pytest.raises(LookupError, match="99"):
-        triage_alert(conn, _ollama("", []), 99, ["C1"], runs=1, out_dir=tmp_path)
+        triage_alert(conn, _ollama("", []), 99, ["C1"], runs=1, out_dir=tmp_path, facts=FACTS)

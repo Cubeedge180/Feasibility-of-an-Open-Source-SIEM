@@ -116,7 +116,7 @@ def triage(
     prompt_file: Path,
     user_content: str,
     alert_id: str,
-    condition: str,
+    condition: str | None,
     run: int,
 ) -> dict[str, Any]:
     """One triage output plus its reproducibility metadata, as one results record.
@@ -126,7 +126,7 @@ def triage(
     both). If the model returns text that is not JSON, output is None and the raw
     text is kept, so the failure is counted, not dropped.
     """
-    if condition not in CONDITIONS:
+    if condition is not None and condition not in CONDITIONS:  # None = live triage
         raise ValueError(f"unknown condition {condition!r}")
     prompt = prompt_file.read_bytes()
     body = chat_request(info.model, prompt.decode("utf-8"), user_content, info.seed)

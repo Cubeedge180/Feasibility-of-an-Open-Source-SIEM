@@ -1,6 +1,8 @@
 import copy
 from pathlib import Path
 
+import pytest
+
 from tests.test_normalise_text import ALERT
 from triage.playbooks import load
 from triage.validate_output import check
@@ -11,6 +13,7 @@ GOOD = {
     "explanation": "The Security log on WIN-LAB01 was cleared by LAB\\labadmin.",
     "severity": "high",
     "assessment": "uncertain",
+    "evidence": [],
     "cited_fields": ["Computer", "SubjectUserName", "EventID"],
     "steps": [
         {"action": "Ask IT whether the clear was planned.", "playbook_step_id": "T1685.005-1"},
@@ -82,3 +85,46 @@ def test_no_playbook_condition_still_flags_an_invented_playbook_id():
     out = copy.deepcopy(GOOD)
     out["proposed_action"] = None
     assert any("T1685.005-1" in p for p in check(out, ALERT, []))
+
+
+CONTEXT = {
+    "alerts": [],
+    "events": [{"ref": "E1", "fields": {"Image": "C:\\Windows\\System32\\wevtutil.exe"}}],
+}
+RICH = dict(ALERT, context=CONTEXT, organisation_facts=[{"ref": "F1", "text": "Patch night."}])
+
+
+def test_false_positive_needs_evidence_that_exists():
+    out = dict(GOOD, assessment="likely_false_positive")
+    assert check(out, RICH, [PLAYBOOK]) == ["verdict: likely_false_positive without evidence"]
+    assert check(dict(out, evidence=["F1", "E1"]), RICH, [PLAYBOOK]) == []
+    assert any("E7" in p for p in check(dict(out, evidence=["E7"]), RICH, [PLAYBOOK]))
+
+
+def test_context_fields_can_be_cited():
+    assert check(dict(GOOD, cited_fields=["Image"]), RICH, [PLAYBOOK]) == []
+
+
+@pytest.mark.parametrize(
+    "invented",
+    [
+        "The login came from 203.0.113.9.",
+        "This is technique T1059.001.",
+        "It used CVE-2021-44228.",
+        "The tool was mimikatz.exe.",
+        "Host WIN-DC07 was hit.",
+        "The user 'mallory' did it.",
+        "LAB\\mallory cleared the log.",
+    ],
+)
+def test_invented_name_in_explanation_is_flagged(invented):
+    problems = check(dict(GOOD, explanation=invented), RICH, [PLAYBOOK])
+    assert len(problems) == 1 and "in the explanation is not in the input" in problems[0]
+
+
+def test_real_names_in_explanation_pass():
+    text = (
+        "The user 'labadmin' (LAB\\labadmin) cleared the log on WIN-LAB01 with wevtutil.exe,"
+        " T1685.005. The host's log uses SHA-256 and event 1102."
+    )
+    assert check(dict(GOOD, explanation=text), RICH, [PLAYBOOK]) == []

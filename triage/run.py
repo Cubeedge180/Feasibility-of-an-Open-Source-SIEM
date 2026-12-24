@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import UTC
 from pathlib import Path
@@ -26,6 +27,7 @@ import psycopg
 import yaml
 from psycopg.types.json import Jsonb
 
+from triage.context import cut, load_context
 from triage.normalise_text import Alert, normalise
 from triage.ollama_client import CONDITIONS, run_info, triage
 from triage.playbooks import PLAYBOOKS_DIR, Playbook, load
@@ -33,50 +35,87 @@ from triage.validate_output import check
 
 MODEL = "qwen3:8b"  # D20
 OLLAMA_URL = "http://127.0.0.1:11434"  # localhost only (D22)
-PROMPT = Path(__file__).resolve().parent / "prompts" / "triage_v1.txt"
+PROMPT = Path(__file__).resolve().parent / "prompts" / "triage_v2.txt"
+FACTS = Path(__file__).resolve().parent.parent / "lab-local" / "facts.yml"  # never in git
+MAX_FIELD = 1000  # characters per field of the alert's own event
+# The lab's own attack runner names techniques in its command lines, which would tell the model
+# the answer. Hidden from the context in the experiment only, never in live triage.
+LAB_RUNNER = re.compile(r"run_atomic|atomicredteam|atomic-red-team|invoke-atomic", re.IGNORECASE)
 
 
-def load_alert(conn: psycopg.Connection, alert_id: int) -> tuple[Alert, str]:
-    """The alert in the shape triage.normalise_text documents, and its ATT&CK technique."""
-    rows = conn.execute(
-        "SELECT a.created_at, a.technique_ids, r.source_text, e.product, e.host, e.event_time,"
-        " e.fields FROM alerts a JOIN rules r USING (rule_version_id)"
+def load_facts(path: Path = FACTS) -> list[dict[str, str]]:
+    """Facts about the organisation as F1, F2, ...; no file means no facts."""
+    if not path.exists():
+        return []
+    facts = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("facts") or []
+    if not isinstance(facts, list) or not all(isinstance(f, str) and f.strip() for f in facts):
+        raise ValueError(f"{path}: `facts` must be a list of sentences")
+    return [{"ref": f"F{i}", "text": f.strip()} for i, f in enumerate(facts, start=1)]
+
+
+def load_alert(
+    conn: psycopg.Connection,
+    alert_id: int,
+    facts: list[dict[str, str]],
+    exclude: re.Pattern[str] | None = None,
+) -> tuple[Alert, str | None]:
+    """The alert with its context and facts (triage.normalise_text), and its ATT&CK technique.
+
+    A grouped alert shows its latest event; the earlier ones are in the context.
+    """
+    row = conn.execute(
+        "SELECT a.created_at, a.severity, a.occurrences, a.technique_ids, a.first_event_time,"
+        " a.last_event_time, r.source_text, e.event_id, e.product, e.host, e.event_time, e.fields"
+        " FROM alerts a JOIN rules r USING (rule_version_id)"
         " JOIN alert_events USING (alert_id) JOIN events e USING (event_id)"
-        " WHERE a.alert_id = %s",
+        " WHERE a.alert_id = %s ORDER BY e.event_time DESC, e.event_id DESC LIMIT 1",
         (alert_id,),
-    ).fetchall()
-    if not rows:
+    ).fetchone()
+    if row is None:
         raise LookupError(f"no alert {alert_id} in the database")
-    # shortcut: one event and one technique per alert, true for every rule so far; extend when
-    # a threshold or multi-technique rule is added.
-    if len(rows) > 1 or len(rows[0][1]) != 1:
-        raise ValueError(f"alert {alert_id} must have exactly one event and one technique")
-    created_at, [technique], source_text, product, host, event_time, event = rows[0]
+    (created_at, severity, occurrences, techniques, first, last, source_text) = row[:7]
+    (event_id, product, host, event_time, fields) = row[7:]
+    context = load_context(conn, alert_id, event_id, host, first, last, fields, exclude)
     if product == "linux":
         # Log lines are parsed without their host and time; Windows events carry both.
-        event = {
+        fields = {
             "@timestamp": event_time.astimezone(UTC).isoformat(),
             "host.name": host,
-            **event,
+            **fields,
         }
     rule = yaml.safe_load(source_text)
     alert = {
         "alert_id": str(alert_id),
         "created_at": created_at.astimezone(UTC).isoformat(),
+        "severity": severity,
+        "occurrences": occurrences,
         "rule": {k: rule[k] for k in ("id", "title", "level", "tags", "description") if k in rule},
-        "event": event,
+        "event": {k: cut(v, MAX_FIELD) for k, v in fields.items()},
+        "organisation_facts": facts,
+        "context": context,
     }
-    return alert, technique
+    # shortcut: the first technique's playbook only, enough while each rule tags one technique.
+    return alert, techniques[0] if techniques else None
 
 
-def user_content(alert: Alert, condition: str, playbook_text: str) -> str:
-    """What the model gets: C1/C2 raw JSON, C3/C4 normalised text; C2/C4 add the playbook."""
+def user_content(alert: Alert, condition: str | None, playbook_text: str | None) -> str:
+    """What the model gets: C1/C2 raw JSON, C3/C4 normalised text; C2/C4 add the playbook.
+
+    None is live triage: normalised text, and the playbook if the technique has one.
+    """
     if condition in ("C1", "C2"):
-        text = json.dumps(alert, indent=2, ensure_ascii=False)
+        text = json.dumps(alert, indent=1, ensure_ascii=False)
     else:
         text = normalise(alert)
     content = f"Alert:\n{text}\n"
-    return f"{content}\nPlaybook:\n{playbook_text}" if condition in ("C2", "C4") else content
+    if condition in ("C1", "C3") or playbook_text is None:
+        return content
+    return f"{content}\nPlaybook:\n{playbook_text}"
+
+
+def load_playbook(technique: str | None) -> tuple[Playbook | None, str | None]:
+    path = PLAYBOOKS_DIR / f"{technique}.yml"
+    return (load(path), path.read_text(encoding="utf-8")) if path.exists() else (None, None)
 
 
 def register_playbook(conn: psycopg.Connection, playbook: Playbook, text: str, commit: str) -> int:
@@ -128,13 +167,15 @@ def triage_alert(
     conditions: list[str],
     runs: int,
     out_dir: Path,
+    facts: list[dict[str, str]],
 ) -> list[dict[str, Any]]:
     """Runs 1..runs of each condition on one alert; every output is saved as soon as it exists."""
-    alert, technique = load_alert(conn, alert_id)
+    alert, technique = load_alert(conn, alert_id, facts, exclude=LAB_RUNNER)
     info = run_info(client, MODEL)
     prompt_sha = hashlib.sha256(PROMPT.read_bytes()).hexdigest()
-    playbook_path = PLAYBOOKS_DIR / f"{technique}.yml"
-    playbook, playbook_text = load(playbook_path), playbook_path.read_text(encoding="utf-8")
+    playbook, playbook_text = load_playbook(technique)
+    if playbook is None:
+        raise ValueError(f"alert {alert_id}: no playbook for {technique}, needed for C2 and C4")
 
     todo = [(condition, run) for run in range(1, runs + 1) for condition in conditions]
     for condition, run in todo:
@@ -153,19 +194,21 @@ def triage_alert(
         content = user_content(alert, condition, playbook_text)
         record = triage(client, info, PROMPT, content, alert["alert_id"], condition, run)
         with_playbook = condition in ("C2", "C4")
-        record["validation_errors"] = (
-            ["output is not JSON"]
-            if record["output"] is None
-            else check(record["output"], alert, [playbook] if with_playbook else [])
-        )
+        record["validation_errors"] = problems(record, alert, playbook if with_playbook else None)
         with (out_dir / "outputs.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
-        _store(conn, alert_id, record, playbook_id if with_playbook else None)
+        store(conn, alert_id, record, playbook_id if with_playbook else None)
         records.append(record)
     return records
 
 
-def _store(
+def problems(record: dict[str, Any], alert: Alert, playbook: Playbook | None) -> list[str]:
+    if record["output"] is None:
+        return ["output is not JSON"]
+    return check(record["output"], alert, [playbook] if playbook else [])
+
+
+def store(
     conn: psycopg.Connection, alert_id: int, record: dict[str, Any], playbook_id: int | None
 ) -> None:
     errors = record["validation_errors"]
@@ -201,6 +244,22 @@ def _store(
     )
 
 
+def connect() -> psycopg.Connection:
+    return psycopg.connect(
+        host="127.0.0.1",
+        port=os.environ.get("POSTGRES_PORT", "5432"),
+        user="siem",
+        dbname="siem",
+        password=os.environ.get("POSTGRES_PASSWORD", "siem-dev-only"),
+        autocommit=True,
+    )
+
+
+def ollama() -> httpx.Client:
+    # Model load plus a long answer on the Mac's GPU takes far more than httpx's 5 s default.
+    return httpx.Client(base_url=OLLAMA_URL, timeout=300, trust_env=False)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("alert_id", type=int)
@@ -211,20 +270,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args(argv)
 
-    with (
-        psycopg.connect(
-            host="127.0.0.1",
-            port=os.environ.get("POSTGRES_PORT", "5432"),
-            user="siem",
-            dbname="siem",
-            password=os.environ.get("POSTGRES_PASSWORD", "siem-dev-only"),
-            autocommit=True,
-        ) as conn,
-        # Model load plus a long answer on the Mac's GPU takes far more than httpx's 5 s default.
-        httpx.Client(base_url=OLLAMA_URL, timeout=300, trust_env=False) as client,
-    ):
+    facts = load_facts()
+    print(f"{len(facts)} organisation fact(s) from {FACTS}")
+    with connect() as conn, ollama() as client:
         records = triage_alert(
-            conn, client, args.alert_id, args.conditions, args.runs, args.out_dir
+            conn, client, args.alert_id, args.conditions, args.runs, args.out_dir, facts
         )
     for r in records:
         checks = "; ".join(r["validation_errors"]) or "ok"
