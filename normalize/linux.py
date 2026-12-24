@@ -18,6 +18,8 @@ AUTH_LINE = re.compile(
     r"^(?P<ts>\d{4}-\d\d-\d\dT\S+) (?P<host>\S+) (?P<program>[^\s\[:]+)(?:\[(?P<pid>\d+)\])?: "
     r"(?P<message>.*)$"
 )
+# sudo's own log line: "art : 1 incorrect password attempt ; TTY=..." or "art : TTY=...".
+SUDO_USER = re.compile(r"^\s*(?P<user>\S+) : (?:(?P<failed>\d+) incorrect password attempts?\b)?")
 
 
 def parse_auditd(record: dict[str, Any]) -> Event:
@@ -50,6 +52,10 @@ def parse_auth(record: dict[str, Any]) -> Event:
     fields: dict[str, Any] = {"program": m["program"], "message": m["message"]}
     if m["pid"]:
         fields["pid"] = int(m["pid"])
+    if m["program"] == "sudo" and (sudo := SUDO_USER.match(m["message"])):
+        fields["user.name"] = sudo["user"]
+        if sudo["failed"]:
+            fields["failed_attempts"] = int(sudo["failed"])
     return Event(event_time.astimezone(UTC), m["host"], "linux", "auth", None, fields, line)
 
 

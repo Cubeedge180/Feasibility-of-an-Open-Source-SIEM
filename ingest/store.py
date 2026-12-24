@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -112,8 +113,7 @@ def _store_event(
         if applies(d.rule, event.product, event.service, event.category) and matches(
             d.rule, event.fields
         ):
-            _raise_alert(conn, d, event, event_id)
-            alerts += 1
+            alerts += _raise_or_group(conn, d, event, event_id)
     return alerts
 
 
@@ -126,22 +126,86 @@ def _reject(conn: psycopg.Connection, tag: str, error: str, record: dict[str, An
     )
 
 
-def _raise_alert(conn: psycopg.Connection, d: DeployedRule, event: Event, event_id: int) -> None:
+def _raise_or_group(conn: psycopg.Connection, d: DeployedRule, event: Event, event_id: int) -> int:
+    """Raise an alert, or add the event to the open one if the rule groups; return new alerts."""
+    grouping = d.rule.custom_attributes.get("grouping")
+    key = event.fields.get(grouping["by"]) if grouping else None
+    if key is None:
+        _raise_alert(conn, d, event, event_id)
+        return 1
+    count = event.fields.get(grouping["count"], 1)
+    row = conn.execute(
+        "SELECT alert_id, occurrences FROM alerts JOIN rules USING (rule_version_id)"
+        " WHERE rule_id = %(rule)s AND host = %(host)s AND group_key = %(key)s"
+        " AND status <> 'closed' AND %(time)s BETWEEN first_event_time - %(quiet)s"
+        " AND last_event_time + %(quiet)s ORDER BY alert_id DESC LIMIT 1",
+        {
+            "rule": d.rule.id,
+            "host": event.host,
+            "key": str(key),
+            "time": event.event_time,
+            "quiet": timedelta(minutes=grouping["quiet_minutes"]),
+        },
+    ).fetchone()
+    if row is None:
+        severity = grouping["raise_to"] if count >= grouping["raise_at"] else None
+        _raise_alert(conn, d, event, event_id, str(key), count, severity)
+        return 1
+    alert_id, before = row
+    crossed = before < grouping["raise_at"] <= before + count
+    conn.execute(
+        "UPDATE alerts SET occurrences = occurrences + %s,"
+        " first_event_time = least(first_event_time, %s),"
+        " last_event_time = greatest(last_event_time, %s),"
+        " severity = CASE WHEN %s THEN %s ELSE severity END,"
+        # A worse alert goes back to triage; the earlier output stays in triage_outputs.
+        " status = CASE WHEN %s AND status = 'triaged' THEN 'new' ELSE status END"
+        " WHERE alert_id = %s",
+        (
+            count,
+            event.event_time,
+            event.event_time,
+            crossed,
+            grouping["raise_to"],
+            crossed,
+            alert_id,
+        ),
+    )
+    conn.execute(
+        "INSERT INTO alert_events (alert_id, event_id) VALUES (%s, %s)", (alert_id, event_id)
+    )
+    return 0
+
+
+def _raise_alert(
+    conn: psycopg.Connection,
+    d: DeployedRule,
+    event: Event,
+    event_id: int,
+    group_key: str | None = None,
+    occurrences: int = 1,
+    severity: str | None = None,
+) -> None:
+    """Insert the alert; severity None means the rule's own level."""
     summary = {
         "title": d.rule.title,
         "fields": {k: event.fields[k] for k in sorted(d.fields) if k in event.fields},
     }
     (alert_id,) = conn.execute(
         "INSERT INTO alerts (rule_version_id, first_event_time, last_event_time, host, severity,"
-        " technique_ids, summary)"
-        " SELECT %s, %s, %s, %s, level, technique_ids, %s FROM rules WHERE rule_version_id = %s"
+        " technique_ids, summary, group_key, occurrences)"
+        " SELECT %s, %s, %s, %s, coalesce(%s, level), technique_ids, %s, %s, %s FROM rules"
+        " WHERE rule_version_id = %s"
         " RETURNING alert_id",
         (
             d.rule_version_id,
             event.event_time,
             event.event_time,
             event.host,
+            severity,
             Jsonb(summary),
+            group_key,
+            occurrences,
             d.rule_version_id,
         ),
     ).fetchone()
