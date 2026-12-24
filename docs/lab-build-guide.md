@@ -230,9 +230,8 @@ agree. Run `chrony` as a server on the siem VM, point every other VM to it
 
 - Install the macOS app or binary, pin the version, and pull the one 7-8B
   model named in the research design. Record tag and digest.
-- By default Ollama binds 127.0.0.1:11434; set `OLLAMA_HOST` to make it listen
-  on the lab interface [O1]. Bind it only to the Fusion `lab` network address,
-  never 0.0.0.0, so it is not reachable from your home network.
+- Keep Ollama's default bind, 127.0.0.1:11434 [O1]. Triage runs on the same Mac
+  (D22), so neither the attacked VMs nor the home network needs to reach it.
 - The repo's `docker-compose.yml` still has an `llm` profile with
   `ollama/ollama:latest`. For the lab, use the native install; if the profile
   stays, pin the image tag.

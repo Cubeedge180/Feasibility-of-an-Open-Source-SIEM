@@ -1,32 +1,37 @@
 technique: T1110.001
-title: Password guessing (brute force) against SSH or RDP
+title: Password guessing, remote (SSH or RDP login) or local (sudo on the host)
 attack_version: "19.2"
 indicators:
-  - Many failed logins from one source IP within minutes
-  - Failures target one account or a short list of common account names
-  - A successful login from the same source IP after the failures
+  - "Remote: many failed logins from one source IP within minutes"
+  - "Remote: a successful login from the same source IP after the failures"
+  - "Local: repeated wrong sudo passwords by one user on one host; no source IP is involved"
+  - "Local: a successful sudo command by the same user right after the failures"
 false_positive_hints:
-  - A user or script with a stale saved password
-  - An internal vulnerability scanner run by IT
+  - "Remote: a user or script with a stale saved password, or a scanner run by IT"
+  - "Local: a user mistyping their own password once or twice"
 steps:
   - id: T1110.001-1
     phase: investigate
+    case: remote
     action: >-
       Check whether any login from the source IP succeeded after the failed
       attempts, and on which account.
     destructive: false
   - id: T1110.001-2
     phase: investigate
+    case: remote
     action: Check whether the source IP is internal, a known scanner, or external.
     destructive: false
   - id: T1110.001-3
     phase: contain
+    case: remote
     action: Block the source IP at the host or perimeter firewall.
     destructive: true
     requires_approval: true
     response_action: block_ip
   - id: T1110.001-4
     phase: contain
+    case: remote
     action: >-
       If a login succeeded, disable the affected account and reset its password
       after checking the session's activity.
@@ -35,7 +40,45 @@ steps:
     response_action: disable_account
   - id: T1110.001-5
     phase: recover
+    case: remote
     action: >-
       Turn off password login for SSH (keys only) or put RDP behind a VPN, and
       enable account lockout.
+    destructive: false
+  - id: T1110.001-6
+    phase: investigate
+    case: local
+    action: >-
+      Ask the user who ran sudo whether the wrong passwords were theirs, and count
+      the failures on that host in the last hour.
+    destructive: false
+  - id: T1110.001-7
+    phase: investigate
+    case: local
+    action: >-
+      Check whether a sudo command by the same user succeeded after the failures,
+      and how that user's session was opened.
+    destructive: false
+  - id: T1110.001-8
+    phase: contain
+    case: local
+    action: If the guessing is still running, stop the process that calls sudo.
+    destructive: true
+    requires_approval: true
+    response_action: kill_process
+  - id: T1110.001-9
+    phase: contain
+    case: local
+    action: >-
+      If the user did not make the attempts, disable the account that ran sudo and
+      reset its password.
+    destructive: true
+    requires_approval: true
+    response_action: disable_account
+  - id: T1110.001-10
+    phase: recover
+    case: local
+    action: >-
+      Remove sudo rights the user does not need and lock accounts after repeated
+      wrong passwords (pam_faillock).
     destructive: false

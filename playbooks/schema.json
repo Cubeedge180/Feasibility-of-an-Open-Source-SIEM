@@ -28,6 +28,10 @@
         "properties": {
           "id": {"type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?-[0-9]+$"},
           "phase": {"enum": ["investigate", "contain", "eradicate", "recover"]},
+          "case": {
+            "description": "Which form of the technique the step fits, when one playbook covers both: over the network or on the host itself. Absent = always.",
+            "enum": ["remote", "local"]
+          },
           "action": {"type": "string", "minLength": 3},
           "destructive": {
             "description": "True if the step changes the system or blocks a user (not just reads).",

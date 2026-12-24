@@ -15,7 +15,8 @@ decides that, and its result goes into `docs/decisions/0001-storage-choice.md`.
 ## Deployment
 
 - `docker-compose.yml` service `postgres`, image `postgres:17.11-alpine` pinned by digest.
-  No host port is published; only services on the compose network reach it.
+  Its port is published on localhost only, for `python -m triage.run` (D22); nothing outside the
+  host reaches it.
 - `db/migrations/NNNN_*.sql` are mounted into `/docker-entrypoint-initdb.d`, so a plain
   `docker compose up -d` creates the schema on first start. That hook only runs on an empty
   data volume, so the ingest service also runs `db/migrate.py` at start: it applies every file

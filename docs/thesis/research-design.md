@@ -115,11 +115,14 @@ section 7 before `prereg-v1`.
 | Normalised alert text | C3          | C4                  |
 
 - Within-subjects: every alert is triaged in all four conditions.
+- Raw alert JSON is the alert with its rule and the parsed fields of its event (D22), not
+  the original log line. For Linux log lines, the stored host and time are added to the fields.
 - Normalised text comes from `triage/normalise_text.py`. It carries every
   field of the raw alert, so the conditions differ in form, not in information.
 - Playbooks are the files in `playbooks/` for the alert's ATT&CK techniques.
 - One local 7-8B instruction model through Ollama, named with its exact tag
-  and digest before `prereg-v1`: `qwen3:8b` (D20), thinking off. Temperature 0, fixed seed, structured output
+  and digest before `prereg-v1`: `qwen3:8b` (D20), thinking off. Temperature 0, fixed seed, context
+  fixed at 8192 tokens (an input that does not fit is an error, never cut), structured output
   against `triage/output_schema.json`. Prompts are versioned in
   `triage/prompts/`; only the alert and playbook parts differ between conditions.
 - Each condition runs 3 times. Run 1 is rated by hand; runs 2 and 3 are only
@@ -230,7 +233,7 @@ over-reliance).
   `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41` (`/api/tags`), 8.2B,
   Q4_K_M, 5,225,388,164 bytes, context 40960, thinking off. Ollama 0.40.22 native on the Mac
   (Homebrew). Every results record also stores the digest, so a changed model is visible.
-- Prompt version hash.
+- Prompt version hash (current prompt: `triage/prompts/triage_v1.txt`, may still change in the pilot).
 - Second rater.
 
 ## 8. Schedule and pilot
