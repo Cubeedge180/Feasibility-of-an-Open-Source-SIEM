@@ -8,6 +8,9 @@ No measured results exist yet; entries describe code, documents and lab setup on
 
 ## Unreleased (open pull requests)
 
+- **First real triage run** (this PR, D23): one log-clear alert triaged by `qwen3:8b` on the Mac in
+  all four conditions (`eval/results/w10-triage-one/`); plain step numbers no longer count as
+  invented playbook steps when no playbook was given; friction rows 10.1-10.2.
 - **Week 10 triage of a stored alert** (this PR, D22): `python -m triage.run` triages one alert
   from the database in conditions C1-C4 and saves each output to `outputs.jsonl` and
   `triage_outputs`; first prompt `triage/prompts/triage_v1.txt`; context size fixed and recorded;
