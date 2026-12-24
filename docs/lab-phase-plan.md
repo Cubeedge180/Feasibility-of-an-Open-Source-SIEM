@@ -218,6 +218,8 @@ model digest, prompt hash, seed, condition, run, commit. Command: `python -m tri
 `triage/README.md`. The W10 test alert is a T1685.005 log clear and stays out of the W11 set.
 Done early, 2026-12-25 (checkpoint met): alert 16 triaged in C1-C4, two runs each, 5-12 s per output,
 all required fields recorded. Notes: `eval/results/w10-triage-one/run.md`. Friction 10.1-10.2, D23.
+Extended the same day so the triage is useful on real alerts (D24): host context, organisation
+facts, grouped sudo alerts, a watch command and a check of the model's judgement.
 
 **W11 (Jan 11-17): pilot alert set.** 10 alerts from dev-set runs (about 8
 attack + 2 benign). Lucian writes the reference labels **before** looking at

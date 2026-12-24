@@ -11,13 +11,10 @@ CREATE INDEX alerts_group_idx ON alerts (group_key, host, last_event_time)
     WHERE group_key IS NOT NULL;
 
 -- What a person works from. The model never closes or hides an alert: a "likely false positive"
--- that passed every automatic check only lowers the priority shown here.
+-- that passed every automatic check only lowers the priority shown here. The verdict stops
+-- counting when the alert gets worse and goes back to 'new'.
 CREATE VIEW alert_queue AS
-SELECT a.alert_id,
-       CASE WHEN t.output ->> 'assessment' = 'likely_false_positive'
-                 AND t.validation_errors = '{}'
-            THEN 'low' ELSE a.severity END AS priority,
-       a.severity, a.status, a.created_at, a.host, r.title, a.occurrences,
+SELECT a.alert_id, p.priority, a.severity, a.status, a.created_at, a.host, r.title, a.occurrences,
        t.output ->> 'assessment' AS assessment,
        t.output ->> 'explanation' AS explanation,
        t.output -> 'proposed_action' AS proposed_action,
@@ -30,11 +27,13 @@ LEFT JOIN LATERAL (
     WHERE alert_id = a.alert_id AND condition IS NULL
     ORDER BY triage_id DESC LIMIT 1
 ) t ON true
+CROSS JOIN LATERAL (
+    SELECT CASE WHEN a.status <> 'new' AND t.validation_errors = '{}'
+                     AND t.output ->> 'assessment' = 'likely_false_positive'
+                THEN 'low' ELSE a.severity END AS priority
+) p
 WHERE a.status <> 'closed'
-ORDER BY array_position(ARRAY['critical', 'high', 'medium', 'low', 'informational'],
-                        CASE WHEN t.output ->> 'assessment' = 'likely_false_positive'
-                                  AND t.validation_errors = '{}'
-                             THEN 'low' ELSE a.severity END),
+ORDER BY array_position(ARRAY['critical', 'high', 'medium', 'low', 'informational'], p.priority),
          a.created_at DESC;
 
 INSERT INTO schema_migrations (version) VALUES ('0007_triage_queue');

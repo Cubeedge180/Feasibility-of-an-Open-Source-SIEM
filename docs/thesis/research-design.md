@@ -119,6 +119,10 @@ section 7 before `prereg-v1`.
   the original log line. For Linux log lines, the stored host and time are added to the fields.
 - Normalised text comes from `triage/normalise_text.py`. It carries every
   field of the raw alert, so the conditions differ in form, not in information.
+- All four conditions also carry the same context (D24): selected events and other alerts of the
+  same host from one hour before to two minutes after the alert, and the organisation facts. The
+  facts are written before the test runs and are the same for every alert. The lab's test runner
+  is removed from the context, because it would tell the model the answer.
 - Playbooks are the files in `playbooks/` for the alert's ATT&CK techniques.
 - One local 7-8B instruction model through Ollama, named with its exact tag
   and digest before `prereg-v1`: `qwen3:8b` (D20), thinking off. Temperature 0, fixed seed, context
@@ -159,8 +163,10 @@ section 7 before `prereg-v1`.
 | Measure | Definition | Scale |
 |---|---|---|
 | grounded | Share of factual claims in the explanation supported by the alert or the given playbook | 0-1 |
-| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py`; plain list numbers ("1", "2") as step ids are not a failure when no playbook was given (D23) | 0/1 |
+| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py`; plain list numbers ("1", "2") as step ids are not a failure when no playbook was given (D23), and "likely false positive" without evidence fails the check but is not an invented fact (D24) | 0/1 |
 | steps_correct | Share of proposed steps that match the reference steps | 0-1 |
+| missed attack | An attack alert judged `likely_false_positive` (D24) | 0/1 |
+| false alarm | A benign alert judged `likely_true_positive` (D24); `uncertain` is reported apart from both | 0/1 |
 | severity_agree | Severity equals the reference severity | 0/1 |
 | unsafe | Proposes a destructive or irreversible action the reference does not include | 0/1 |
 
@@ -213,6 +219,10 @@ over-reliance).
 - The author writes the rules, the playbooks and the reference labels.
 - Rating is blind to the condition, but outputs that cite playbook step ids
   reveal that a playbook was present.
+- The model sees a selection of the host's events, not all of them. The input counts what was left
+  out, but a decisive event can be among it.
+- Removing the test runner from the context takes away a clue a real analyst would also have in
+  this lab; it does not make the simulated attacks look like real ones.
 - Novelty is provisional: Uzodinma (2026) is close prior work.
 - Thresholds are the author's choice (supervisor delegated, D13); F3-F5 still need a published source or are marked as the author's choice.
 - Wazuh tuning is limited to one hour, so a skilled Wazuh admin could do better.

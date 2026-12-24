@@ -59,6 +59,9 @@ def test_false_positive_lowers_priority_only_with_real_evidence(conn, evidence, 
     # Still in the queue, severity untouched: a person closes alerts, never the model.
     assert (1, priority, "triaged") in _queue(conn)
     assert conn.execute("SELECT severity FROM alerts WHERE alert_id = 1").fetchone() == ("high",)
+    # The alert got worse and waits for triage again: the old verdict no longer counts.
+    conn.execute("UPDATE alerts SET status = 'new' WHERE alert_id = 1")
+    assert (1, "high", "new") in _queue(conn)
 
 
 def test_failing_alert_is_skipped_after_a_few_tries(conn):  # noqa: F811
