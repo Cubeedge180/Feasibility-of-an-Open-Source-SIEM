@@ -18,6 +18,7 @@ import yaml
 from triage.normalise_text import attack_tags
 from triage.ollama_client import run_info, triage
 from triage.run import MODEL, PROMPT, load_playbook, ollama, problems, user_content
+from triage.validate_output import instruction_warning, schema_for
 
 CASES = Path(__file__).resolve().parent / "triage_cases.yml"
 REPO = CASES.parent.parent
@@ -48,6 +49,7 @@ def build_alert(name: str, case: dict[str, Any]) -> tuple[dict[str, Any], str]:
             "not_shown": {},
         },
     }
+    alert["warning"] = instruction_warning(alert)
     return alert, attack_tags(rule["tags"])[0][0]
 
 
@@ -61,7 +63,7 @@ def main() -> int:
             alert, technique = build_alert(str(number), case)
             playbook, playbook_text = load_playbook(technique)
             content = user_content(alert, None, playbook_text)
-            record = triage(client, info, PROMPT, content, str(number), None, 1)
+            record = triage(client, info, PROMPT, content, str(number), None, 1, schema_for(alert))
             errors = problems(record, alert, playbook)
             output = record["output"] or {}
             verdict = output.get("assessment")
@@ -73,7 +75,7 @@ def main() -> int:
             if not ok:
                 print(f"      accepted: {', '.join(case['accept'])}. {case['why']}")
                 print(f"      checks: {'; '.join(errors) or 'ok'}")
-                print(f"      model: {output.get('explanation')}")
+            print(f"      model: {output.get('explanation')}")
     print(f"{len(cases) - failed} of {len(cases)} cases passed (commit {info.git_commit[:7]})")
     return 1 if failed else 0
 

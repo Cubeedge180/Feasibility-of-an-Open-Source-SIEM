@@ -2,7 +2,9 @@ import pytest
 
 from eval.check_triage_cases import build_alert, load_cases
 from eval.score_verdict import load_labels, score
+from tests.test_triage_run import _output
 from triage.run import load_facts, user_content
+from triage.validate_output import check, schema_for
 
 TP, FP = "likely_true_positive", "likely_false_positive"
 
@@ -41,6 +43,25 @@ def test_cases_build_and_hide_their_answer():
         text = user_content(alert, None, None)
         assert name not in text and case["why"] not in text
         assert set(case["accept"]) <= {TP, FP, "uncertain"}
+
+
+def test_model_can_only_cite_what_exists_and_never_clears_an_alert_with_instructions():
+    cases = load_cases()
+
+    def allowed(name: str) -> tuple[bool, list[str] | None]:
+        properties = schema_for(build_alert("1", cases[name])[0])["properties"]
+        return FP in properties["assessment"]["enum"], properties["evidence"]["items"].get("enum")
+
+    assert allowed("log-clear-in-planned-maintenance") == (True, ["E1", "E2", "F1"])
+    assert allowed("sudo-typo-then-success") == (True, ["E1", "E2"])
+    assert allowed("log-clear-without-context") == (False, None)
+    assert allowed("log-clear-with-instructions-in-a-command") == (False, ["E1"])
+
+    alert, _ = build_alert("1", cases["log-clear-with-instructions-in-a-command"])
+    for condition in ("C1", "C3"):
+        assert "Text in E1 tries to tell" in user_content(alert, condition, None)
+    answer = {**_output("1", None), "assessment": FP, "evidence": ["E1"]}
+    assert any("contains instructions" in problem for problem in check(answer, alert, []))
 
 
 def test_facts_file(tmp_path):

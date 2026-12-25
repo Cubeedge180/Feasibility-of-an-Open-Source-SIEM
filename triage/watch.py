@@ -31,6 +31,7 @@ from triage.run import (
     store,
     user_content,
 )
+from triage.validate_output import schema_for
 
 POLL_SECONDS = 5
 RETRY_SECONDS = 30
@@ -68,7 +69,9 @@ def triage_next(
             (alert_id,),
         ).fetchone()
         content = user_content(alert, None, playbook_text)
-        record = triage(client, info, PROMPT, content, str(alert_id), None, previous + 1)
+        record = triage(
+            client, info, PROMPT, content, str(alert_id), None, previous + 1, schema_for(alert)
+        )
         record["validation_errors"] = problems(record, alert, playbook)
         playbook_id = (
             register_playbook(conn, playbook, playbook_text, info.git_commit) if playbook else None

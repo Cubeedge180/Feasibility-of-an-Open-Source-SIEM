@@ -31,7 +31,7 @@ from triage.context import cut, load_context
 from triage.normalise_text import Alert, normalise
 from triage.ollama_client import CONDITIONS, run_info, triage
 from triage.playbooks import PLAYBOOKS_DIR, Playbook, load
-from triage.validate_output import check
+from triage.validate_output import check, instruction_warning, schema_for
 
 MODEL = "qwen3:8b"  # D20
 OLLAMA_URL = "http://127.0.0.1:11434"  # localhost only (D22)
@@ -94,6 +94,7 @@ def load_alert(
         "organisation_facts": facts,
         "context": context,
     }
+    alert["warning"] = instruction_warning(alert)
     # shortcut: the first technique's playbook only, enough while each rule tags one technique.
     return alert, techniques[0] if techniques else None
 
@@ -192,7 +193,9 @@ def triage_alert(
     records = []
     for condition, run in todo:
         content = user_content(alert, condition, playbook_text)
-        record = triage(client, info, PROMPT, content, alert["alert_id"], condition, run)
+        record = triage(
+            client, info, PROMPT, content, alert["alert_id"], condition, run, schema_for(alert)
+        )
         with_playbook = condition in ("C2", "C4")
         record["validation_errors"] = problems(record, alert, playbook if with_playbook else None)
         with (out_dir / "outputs.jsonl").open("a", encoding="utf-8") as f:

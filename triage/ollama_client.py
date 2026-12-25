@@ -93,7 +93,9 @@ def run_info(
     )
 
 
-def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -> dict[str, Any]:
+def chat_request(
+    model: str, system_prompt: str, user_content: str, seed: int, schema: dict[str, Any] = SCHEMA
+) -> dict[str, Any]:
     """The /api/chat body. Temperature, seed, context size and thinking off (D20: qwen3:8b would
     otherwise reason before answering) are fixed here, not by the caller."""
     return {
@@ -102,7 +104,7 @@ def chat_request(model: str, system_prompt: str, user_content: str, seed: int) -
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_content},
         ],
-        "format": SCHEMA,
+        "format": schema,
         "stream": False,
         "think": False,
         "truncate": False,
@@ -118,6 +120,7 @@ def triage(
     alert_id: str,
     condition: str | None,
     run: int,
+    schema: dict[str, Any] = SCHEMA,
 ) -> dict[str, Any]:
     """One triage output plus its reproducibility metadata, as one results record.
 
@@ -129,7 +132,7 @@ def triage(
     if condition is not None and condition not in CONDITIONS:  # None = live triage
         raise ValueError(f"unknown condition {condition!r}")
     prompt = prompt_file.read_bytes()
-    body = chat_request(info.model, prompt.decode("utf-8"), user_content, info.seed)
+    body = chat_request(info.model, prompt.decode("utf-8"), user_content, info.seed, schema)
     started = time.monotonic()
     response = client.post("/api/chat", json=body)
     latency_ms = round((time.monotonic() - started) * 1000)

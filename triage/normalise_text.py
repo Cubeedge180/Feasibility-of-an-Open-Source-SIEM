@@ -136,6 +136,8 @@ def normalise(alert: Alert) -> str:
         )
     if "severity" in alert:
         lines.append(f"Severity now: {alert['severity']}; occurrences: {alert['occurrences']}.")
+    if alert.get("warning"):
+        lines.append(f"Warning: {alert['warning']}")
     if "organisation_facts" in alert:
         lines += ["", "Facts about the organisation:"]
         lines += [f"{f['ref']}: {_show(f['text'])}" for f in alert["organisation_facts"]] or [NONE]
