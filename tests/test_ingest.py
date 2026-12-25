@@ -159,3 +159,63 @@ def test_record_the_database_refuses_does_not_block_the_batch(
     assert response.json() == {"stored": 1, "rejected": 1, "alerts": 0}
     [(error,)] = _query(database_url, "SELECT error FROM ingest_rejects")
     assert "database refused" in error
+
+
+def _wrong_sudo(client: TestClient, time: str, user: str = "art", attempts: int = 1) -> int:
+    noun = "attempt" if attempts == 1 else "attempts"
+    line = (
+        f"2026-12-17T{time}+02:00 kali sudo:      {user} : {attempts} incorrect password {noun} ;"
+        " TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/whoami"
+    )
+    response = client.post(
+        "/v1/events",
+        json=[{"log": line, "host": "kali"}],
+        headers={**AUTH, "X-Fluent-Tag": "auth"},
+    )
+    assert response.json()["stored"] == 1
+    return response.json()["alerts"]
+
+
+ALERT_ROWS = (
+    "SELECT group_key, occurrences, severity, status,"
+    " (SELECT count(*) FROM alert_events e WHERE e.alert_id = a.alert_id)"
+    " FROM alerts a ORDER BY alert_id"
+)
+
+
+def test_repeated_sudo_failures_become_one_alert_raised_at_three(
+    client: TestClient, database_url: str
+):
+    assert _wrong_sudo(client, "16:00:00") == 1
+    assert _query(database_url, ALERT_ROWS) == [("art", 1, "low", "new", 1)]
+    assert _wrong_sudo(client, "16:01:00") == 0
+    assert _query(database_url, ALERT_ROWS) == [("art", 2, "low", "new", 2)]
+    assert _wrong_sudo(client, "16:02:30") == 0
+    assert _query(database_url, ALERT_ROWS) == [("art", 3, "medium", "new", 3)]
+
+
+def test_one_sudo_call_with_three_wrong_passwords_counts_as_three(
+    client: TestClient, database_url: str
+):
+    _wrong_sudo(client, "16:00:00", attempts=3)
+    assert _query(database_url, ALERT_ROWS) == [("art", 3, "medium", "new", 1)]
+
+
+def test_other_user_or_a_quiet_gap_opens_a_new_alert(client: TestClient, database_url: str):
+    _wrong_sudo(client, "16:00:00")
+    assert _wrong_sudo(client, "16:00:10", user="bob") == 1
+    # Lab tests run at least 5 minutes apart, so they must not merge.
+    assert _wrong_sudo(client, "16:04:00") == 1
+    assert [r[:2] for r in _query(database_url, ALERT_ROWS)] == [("art", 1), ("bob", 1), ("art", 1)]
+
+
+def test_an_alert_that_gets_worse_is_triaged_again(client: TestClient, database_url: str):
+    import psycopg
+
+    _wrong_sudo(client, "16:00:00")
+    with psycopg.connect(database_url) as conn:
+        conn.execute("UPDATE alerts SET status = 'triaged'")
+    _wrong_sudo(client, "16:00:30")
+    assert _query(database_url, ALERT_ROWS)[0][2:4] == ("low", "triaged")
+    _wrong_sudo(client, "16:01:00")
+    assert _query(database_url, ALERT_ROWS)[0][2:4] == ("medium", "new")

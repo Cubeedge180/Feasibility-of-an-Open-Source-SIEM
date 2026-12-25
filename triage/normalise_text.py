@@ -14,6 +14,8 @@ Alert shape:
     {"alert_id": str, "created_at": str,
      "rule": {"id": str, "title": str, "level": str, "tags": [str], "description": str?},
      "event": {...}}
+triage.run adds "severity", "occurrences", "organisation_facts" and "context"
+(triage/context.py); they are written out when present.
 """
 
 from __future__ import annotations
@@ -92,10 +94,14 @@ def _present(value: Any) -> bool:
 
 
 def _show(value: Any) -> str:
-    """Value as the raw JSON states it, so C3/C4 keep empty, null and list fields."""
+    """Value as the raw JSON states it, so C3/C4 keep empty, null and list fields.
+
+    Line breaks stay escaped, so a logged command cannot add lines of its own to the text."""
     if value == "":
         return "(empty)"
-    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if not isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    return "\\n".join(value.splitlines())
 
 
 def normalise(alert: Alert) -> str:
@@ -128,7 +134,40 @@ def normalise(alert: Alert) -> str:
         lines.append(
             "Other fields: " + "; ".join(f"[{k}] {_show(v)}" for k, v in other.items()) + "."
         )
+    if "weekday" in alert:
+        lines.append(f"Weekday of the event (UTC): {alert['weekday']}.")
+    if "severity" in alert:
+        lines.append(f"Severity now: {alert['severity']}; occurrences: {alert['occurrences']}.")
+    if alert.get("warning"):
+        lines.append(f"Warning: {alert['warning']}")
+    if "organisation_facts" in alert:
+        lines += ["", "Facts about the organisation:"]
+        lines += [f"{f['ref']}: {_show(f['text'])}" for f in alert["organisation_facts"]] or [NONE]
+    if "context" in alert:
+        lines += _context_lines(alert["context"])
     return "\n".join(lines)
+
+
+def _context_lines(context: dict[str, Any]) -> list[str]:
+    lines = ["", f"Other alerts on this host, {context['from']} to {context['to']}:"]
+    lines += [
+        f"{a['ref']}: {_show(a['title'])}, severity {a['severity']}, {_when(a)}."
+        for a in context["alerts"]
+    ] or [NONE]
+    lines += ["", "Selected events on this host in the same period:"]
+    lines += [
+        f"{e['ref']} ({e['source']}), {_when(e)}: "
+        + "; ".join(f"[{k}] {_show(v)}" for k, v in e["fields"].items())
+        for e in context["events"]
+    ] or [NONE]
+    left_out = "; ".join(f"{source}: {n}" for source, n in context["not_shown"].items())
+    return lines + ["", f"Events not shown, by type: {left_out or NONE}."]
+
+
+def _when(item: dict[str, Any]) -> str:
+    if item.get("count", 1) == 1:
+        return item["time"]
+    return f"{item['count']} times from {item['time']} to {item['last_time']}"
 
 
 def _user_line(event: dict[str, Any], used: set[str]) -> str:

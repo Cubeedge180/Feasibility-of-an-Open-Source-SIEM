@@ -8,7 +8,7 @@ BEGIN;
 
 DO $$
 BEGIN
-    ASSERT (SELECT count(*) FROM schema_migrations) = 6, 'expected 6 applied migrations';
+    ASSERT (SELECT count(*) FROM schema_migrations) = 7, 'expected 7 applied migrations';
 END;
 $$;
 

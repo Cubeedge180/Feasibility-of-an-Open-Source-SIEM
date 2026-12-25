@@ -8,6 +8,16 @@ No measured results exist yet; entries describe code, documents and lab setup on
 
 ## Unreleased (open pull requests)
 
+- **Triage for real use** (this PR, D24): the model sees related events from the same host and
+  organisation facts; "likely harmless" needs evidence and only lowers the priority; names
+  and addresses in the explanation are checked; repeated sudo failures form one alert (migration
+  0007, view `alert_queue`); `python -m triage.watch` triages new alerts;
+  `eval/score_verdict.py` counts missed attacks and false alarms; `eval/check_triage_cases.py`
+  tests the judgement of the real model on made-up alerts. `qwen3:8b` passed 13 of 14; it still
+  judges three mistyped passwords by a real user as an attack.
+- **First real triage run** (this PR, D23): one log-clear alert triaged by `qwen3:8b` on the Mac in
+  all four conditions (`eval/results/w10-triage-one/`); plain step numbers no longer count as
+  invented playbook steps when no playbook was given; friction rows 10.1-10.2.
 - **Week 10 triage of a stored alert** (this PR, D22): `python -m triage.run` triages one alert
   from the database in conditions C1-C4 and saves each output to `outputs.jsonl` and
   `triage_outputs`; first prompt `triage/prompts/triage_v1.txt`; context size fixed and recorded;
