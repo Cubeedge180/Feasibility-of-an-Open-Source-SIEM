@@ -195,7 +195,14 @@ def triage_alert(
     for condition, run in todo:
         content = user_content(alert, condition, playbook_text)
         record = triage(
-            client, info, PROMPT, content, alert["alert_id"], condition, run, schema_for(alert)
+            client,
+            info,
+            PROMPT,
+            content,
+            alert["alert_id"],
+            condition,
+            run,
+            schema_for(alert, live=False),
         )
         with_playbook = condition in ("C2", "C4")
         record["validation_errors"] = problems(record, alert, playbook if with_playbook else None)

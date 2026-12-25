@@ -5,16 +5,12 @@
   "description": "The model must answer in this shape (Ollama structured output). Cited fields and step ids make grounding partly checkable by triage.validate_output.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["alert_id", "cited_fields", "evidence", "explanation", "attack_signs", "normal_reason", "assessment", "severity", "steps", "proposed_action"],
+  "required": ["alert_id", "cited_fields", "explanation", "attack_signs", "normal_reason", "assessment", "evidence", "severity", "steps", "proposed_action"],
   "properties": {
     "alert_id": {"type": "string"},
     "cited_fields": {
       "description": "Event field names the explanation relies on, exactly as they appear in the alert.",
       "type": "array", "maxItems": 20, "items": {"type": "string"}
-    },
-    "evidence": {
-      "description": "References that decide the assessment: E1 context event, A1 other alert, F1 organisation fact.",
-      "type": "array", "maxItems": 10, "items": {"type": "string"}
     },
     "explanation": {"type": "string", "minLength": 10, "maxLength": 1500},
     "attack_signs": {
@@ -26,6 +22,10 @@
       "type": "string", "minLength": 4, "maxLength": 500
     },
     "assessment": {"enum": ["likely_attack", "likely_harmless", "uncertain"]},
+    "evidence": {
+      "description": "References that decide the assessment: E1 context event, A1 other alert, F1 organisation fact.",
+      "type": "array", "maxItems": 10, "items": {"type": "string"}
+    },
     "severity": {"enum": ["low", "medium", "high", "critical"]},
     "steps": {
       "type": "array",

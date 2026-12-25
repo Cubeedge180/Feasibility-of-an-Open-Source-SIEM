@@ -102,14 +102,24 @@ def instruction_warning(alert: dict[str, Any]) -> str | None:
     )
 
 
-def schema_for(alert: dict[str, Any]) -> dict[str, Any]:
+def _field_names(alert: dict[str, Any]) -> set[str]:
+    events = alert.get("context", {"events": []})["events"]
+    return set(flatten(alert["event"])).union(*(e["fields"] for e in events))
+
+
+def schema_for(alert: dict[str, Any], live: bool = True) -> dict[str, Any]:
     """The output schema, narrowed to what this alert allows (D24).
 
     Only evidence that exists can be cited. "Likely false positive" is not offered when nothing
-    could support it (clearing_refs) or when a log entry contains instructions.
+    could support it (clearing_refs) or when a log entry contains instructions. Live triage also
+    limits cited_fields to real names; the experiment does not, because there an invented field
+    is one of the errors being measured.
     """
     refs = evidence_refs(alert)
     properties = dict(SCHEMA["properties"])
+    if live:
+        names = {"enum": sorted(_field_names(alert))}
+        properties["cited_fields"] = {**properties["cited_fields"], "items": names}
     properties["evidence"] = {
         "type": "array",
         "maxItems": min(len(refs), 10),
@@ -144,9 +154,7 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
     if output["alert_id"] != alert["alert_id"]:
         problems.append(f"alert_id {output['alert_id']!r} is not {alert['alert_id']!r}")
 
-    context = alert.get("context", {"events": [], "alerts": []})
-    fields = set(flatten(alert["event"]))
-    fields.update(k for e in context["events"] for k in e["fields"])
+    fields = _field_names(alert)
     # Parts of a log message (TTY=pts/0), the alert's own properties and the labels of the
     # normalised text are real names too.
     fields.update(alert, ["Tactic", "Technique", *(label for label, _ in FIELDS)])

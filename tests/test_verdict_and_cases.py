@@ -3,6 +3,7 @@ import pytest
 from eval.check_triage_cases import build_alert, load_cases
 from eval.score_verdict import load_labels, score
 from tests.test_triage_run import _output
+from triage.context import sudo_result
 from triage.run import load_facts, user_content
 from triage.validate_output import check, schema_for
 
@@ -89,3 +90,19 @@ def test_facts_file(tmp_path):
     path.write_text("facts: Patch night\n")
     with pytest.raises(ValueError, match="list of sentences"):
         load_facts(path)
+
+
+@pytest.mark.parametrize(
+    ("message", "ran"),
+    [
+        ("art : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/id", True),
+        (
+            "art : 3 incorrect password attempts ; TTY=pts/0 ; USER=root ; COMMAND=/usr/bin/id",
+            False,
+        ),
+        ("art : user NOT in sudoers ; TTY=pts/0 ; USER=root ; COMMAND=/usr/bin/id", False),
+        ("pam_unix(sudo:session): session opened for user root(uid=0)", False),
+    ],
+)
+def test_only_a_sudo_command_that_ran_is_marked(message, ran):
+    assert bool(sudo_result({"program": "sudo", "message": message})) is ran

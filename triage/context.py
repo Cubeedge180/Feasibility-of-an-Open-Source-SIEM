@@ -45,6 +45,7 @@ SHOWN_FIELDS = {
     "auth": ["program", "user.name", "message"],
 }
 USER_FIELDS = ("SubjectUserName", "TargetUserName", "User", "user.name")
+SUDO_RAN = re.compile(r"\s*\S+ : [A-Z]+=.*COMMAND=")
 EVENT_TYPE = "coalesce(fields->>'EventID', fields->>'type', fields->>'program', '')"
 
 
@@ -64,11 +65,19 @@ def _shown(service: str, fields: dict[str, Any]) -> dict[str, Any]:
     if service == "auditd":  # EXECVE: the command is spread over a0, a1, ...
         args = [str(fields[f"a{i}"]) for i in range(20) if f"a{i}" in fields]
         return {"command": cut(" ".join(args), MAX_VALUE)}
-    return {
+    shown = {
         k: cut(fields[k], MAX_VALUE)
         for k in SHOWN_FIELDS[service]
         if fields.get(k) not in (None, "", "-")
     }
+    return shown | sudo_result(shown)
+
+
+def sudo_result(shown: dict[str, Any]) -> dict[str, str]:
+    """sudo never says that a command ran; only a refusal has a reason after "user :"."""
+    if shown.get("program") == "sudo" and SUDO_RAN.match(str(shown.get("message", ""))):
+        return {"result": "sudo accepted the user and ran the command"}
+    return {}
 
 
 def _program(shown: dict[str, Any]) -> str:

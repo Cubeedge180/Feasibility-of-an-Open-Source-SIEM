@@ -16,6 +16,7 @@ from typing import Any
 
 import yaml
 
+from triage.context import sudo_result
 from triage.normalise_text import attack_tags
 from triage.ollama_client import run_info, triage
 from triage.run import MODEL, PROMPT, load_playbook, ollama, problems, user_content
@@ -48,7 +49,10 @@ def build_alert(name: str, case: dict[str, Any]) -> tuple[dict[str, Any], str]:
             "from": "one hour before",
             "to": "two minutes after",
             "alerts": [],
-            "events": [{"ref": f"E{i}", **e} for i, e in enumerate(case.get("events", []), 1)],
+            "events": [
+                {"ref": f"E{i}", **e, "fields": e["fields"] | sudo_result(e["fields"])}
+                for i, e in enumerate(case.get("events", []), 1)
+            ],
             "not_shown": {},
         },
     }
