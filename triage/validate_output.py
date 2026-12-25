@@ -107,19 +107,28 @@ def _field_names(alert: dict[str, Any]) -> set[str]:
     return set(flatten(alert["event"])).union(*(e["fields"] for e in events))
 
 
-def schema_for(alert: dict[str, Any], live: bool = True) -> dict[str, Any]:
+def schema_for(
+    alert: dict[str, Any], playbook: Playbook | None = None, live: bool = True
+) -> dict[str, Any]:
     """The output schema, narrowed to what this alert allows (D24).
 
     Only evidence that exists can be cited. "Likely false positive" is not offered when nothing
     could support it (clearing_refs) or when a log entry contains instructions. Live triage also
-    limits cited_fields to real names; the experiment does not, because there an invented field
-    is one of the errors being measured.
+    limits field names and step ids to real ones; the experiment does not, because there an
+    invented name is one of the errors being measured.
     """
     refs = evidence_refs(alert)
     properties = dict(SCHEMA["properties"])
     if live:
         names = {"enum": sorted(_field_names(alert))}
         properties["cited_fields"] = {**properties["cited_fields"], "items": names}
+        step_id = {"enum": [*steps_by_id([playbook] if playbook else []), None]}
+        step = properties["steps"]["items"]
+        step = {**step, "properties": {**step["properties"], "playbook_step_id": step_id}}
+        properties["steps"] = {**properties["steps"], "items": step}
+        no_action, action = properties["proposed_action"]["oneOf"]
+        action = {**action, "properties": {**action["properties"], "playbook_step_id": step_id}}
+        properties["proposed_action"] = {"oneOf": [no_action, action]}
     properties["evidence"] = {
         "type": "array",
         "maxItems": min(len(refs), 10),

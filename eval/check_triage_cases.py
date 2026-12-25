@@ -70,7 +70,9 @@ def main() -> int:
             alert, technique = build_alert(str(number), case)
             playbook, playbook_text = load_playbook(technique)
             content = user_content(alert, None, playbook_text)
-            record = triage(client, info, PROMPT, content, str(number), None, 1, schema_for(alert))
+            record = triage(
+                client, info, PROMPT, content, str(number), None, 1, schema_for(alert, playbook)
+            )
             errors = problems(record, alert, playbook)
             output = record["output"] or {}
             verdict = output.get("assessment")

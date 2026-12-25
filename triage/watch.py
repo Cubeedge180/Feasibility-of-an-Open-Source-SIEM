@@ -70,7 +70,14 @@ def triage_next(
         ).fetchone()
         content = user_content(alert, None, playbook_text)
         record = triage(
-            client, info, PROMPT, content, str(alert_id), None, previous + 1, schema_for(alert)
+            client,
+            info,
+            PROMPT,
+            content,
+            str(alert_id),
+            None,
+            previous + 1,
+            schema_for(alert, playbook),
         )
         record["validation_errors"] = problems(record, alert, playbook)
         playbook_id = (
