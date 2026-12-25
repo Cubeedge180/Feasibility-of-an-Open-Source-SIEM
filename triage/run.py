@@ -87,6 +87,7 @@ def load_alert(
     alert = {
         "alert_id": str(alert_id),
         "created_at": created_at.astimezone(UTC).isoformat(),
+        "weekday": f"{event_time.astimezone(UTC):%A}",  # the model cannot work it out from a date
         "severity": severity,
         "occurrences": occurrences,
         "rule": {k: rule[k] for k in ("id", "title", "level", "tags", "description") if k in rule},

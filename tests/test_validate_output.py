@@ -11,6 +11,8 @@ PLAYBOOK = load(Path("playbooks/T1685.005.yml"))
 GOOD = {
     "alert_id": "A-0001",
     "explanation": "The Security log on WIN-LAB01 was cleared by LAB\\labadmin.",
+    "attack_signs": "none",
+    "normal_reason": "none",
     "severity": "high",
     "assessment": "uncertain",
     "evidence": [],

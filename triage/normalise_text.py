@@ -134,6 +134,8 @@ def normalise(alert: Alert) -> str:
         lines.append(
             "Other fields: " + "; ".join(f"[{k}] {_show(v)}" for k, v in other.items()) + "."
         )
+    if "weekday" in alert:
+        lines.append(f"Weekday of the event (UTC): {alert['weekday']}.")
     if "severity" in alert:
         lines.append(f"Severity now: {alert['severity']}; occurrences: {alert['occurrences']}.")
     if alert.get("warning"):

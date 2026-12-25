@@ -5,7 +5,7 @@
   "description": "The model must answer in this shape (Ollama structured output). Cited fields and step ids make grounding partly checkable by triage.validate_output.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["alert_id", "cited_fields", "evidence", "explanation", "assessment", "severity", "steps", "proposed_action"],
+  "required": ["alert_id", "cited_fields", "evidence", "explanation", "attack_signs", "normal_reason", "assessment", "severity", "steps", "proposed_action"],
   "properties": {
     "alert_id": {"type": "string"},
     "cited_fields": {
@@ -17,6 +17,14 @@
       "type": "array", "maxItems": 10, "items": {"type": "string"}
     },
     "explanation": {"type": "string", "minLength": 10, "maxLength": 1500},
+    "attack_signs": {
+      "description": "What in the data points to an attack, or none. Written before the verdict on purpose.",
+      "type": "string", "minLength": 4, "maxLength": 500
+    },
+    "normal_reason": {
+      "description": "What in the data shows this was normal, approved work, or none.",
+      "type": "string", "minLength": 4, "maxLength": 500
+    },
     "assessment": {"enum": ["likely_true_positive", "likely_false_positive", "uncertain"]},
     "severity": {"enum": ["low", "medium", "high", "critical"]},
     "steps": {

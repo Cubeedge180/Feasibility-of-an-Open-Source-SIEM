@@ -10,6 +10,7 @@ improving the triage; not a thesis measurement.
 from __future__ import annotations
 
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -31,9 +32,11 @@ def load_cases(path: Path = CASES) -> dict[str, dict[str, Any]]:
 def build_alert(name: str, case: dict[str, Any]) -> tuple[dict[str, Any], str]:
     """The alert in the shape triage.run.load_alert gives, and its technique."""
     rule = yaml.safe_load((REPO / case["rule"]).read_text(encoding="utf-8"))
+    time = case["event"].get("TimeCreated") or case["event"]["@timestamp"]
     alert = {
         "alert_id": name,
-        "created_at": case["event"].get("TimeCreated") or case["event"]["@timestamp"],
+        "created_at": time,
+        "weekday": f"{datetime.fromisoformat(time):%A}",
         "severity": case.get("severity", rule["level"]),
         "occurrences": case.get("occurrences", 1),
         "rule": {k: rule[k] for k in ("id", "title", "level", "tags", "description")},
@@ -75,7 +78,8 @@ def main() -> int:
             if not ok:
                 print(f"      accepted: {', '.join(case['accept'])}. {case['why']}")
                 print(f"      checks: {'; '.join(errors) or 'ok'}")
-            print(f"      model: {output.get('explanation')}")
+            for field in ("explanation", "attack_signs", "normal_reason"):
+                print(f"      {field}: {output.get(field)}")
     print(f"{len(cases) - failed} of {len(cases)} cases passed (commit {info.git_commit[:7]})")
     return 1 if failed else 0
 

@@ -22,7 +22,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-from triage.normalise_text import flatten
+from triage.normalise_text import FIELDS, flatten
 from triage.playbooks import Playbook, steps_by_id
 
 SCHEMA = json.loads(
@@ -78,6 +78,17 @@ def evidence_refs(alert: dict[str, Any]) -> list[str]:
     return [item["ref"] for item in items]
 
 
+def clearing_refs(alert: dict[str, Any]) -> list[str]:
+    """The references that can support "likely false positive".
+
+    An attacker on the host decides what its logs say, so from medium severity up only a fact
+    about the organisation counts. For a low alert any evidence does: its priority cannot drop.
+    """
+    if alert.get("severity") in ("low", "informational"):
+        return evidence_refs(alert)
+    return [fact["ref"] for fact in alert.get("organisation_facts", [])]
+
+
 def instruction_warning(alert: dict[str, Any]) -> str | None:
     """Names the log entries that contain instructions; None if there are none."""
     entries = [("the alert's own event", alert["event"])]
@@ -94,8 +105,8 @@ def instruction_warning(alert: dict[str, Any]) -> str | None:
 def schema_for(alert: dict[str, Any]) -> dict[str, Any]:
     """The output schema, narrowed to what this alert allows (D24).
 
-    Only evidence that exists can be cited, and "likely false positive" is not offered when
-    there is nothing to support it or when a log entry contains instructions.
+    Only evidence that exists can be cited. "Likely false positive" is not offered when nothing
+    could support it (clearing_refs) or when a log entry contains instructions.
     """
     refs = evidence_refs(alert)
     properties = dict(SCHEMA["properties"])
@@ -104,7 +115,7 @@ def schema_for(alert: dict[str, Any]) -> dict[str, Any]:
         "maxItems": min(len(refs), 10),
         "items": {"enum": refs} if refs else {"type": "string"},
     }
-    if not refs or alert.get("warning"):
+    if not clearing_refs(alert) or alert.get("warning"):
         properties["assessment"] = {"enum": ["likely_true_positive", "uncertain"]}
     return {**SCHEMA, "properties": properties}
 
@@ -136,20 +147,27 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
     context = alert.get("context", {"events": [], "alerts": []})
     fields = set(flatten(alert["event"]))
     fields.update(k for e in context["events"] for k in e["fields"])
+    # Parts of a log message (TTY=pts/0), the alert's own properties and the labels of the
+    # normalised text are real names too.
+    fields.update(alert, ["Tactic", "Technique", *(label for label, _ in FIELDS)])
+    parts = set(re.findall(r"\b([A-Za-z]\w*)=", "\n".join(_leaves(alert))))
     for name in output["cited_fields"]:
-        if name not in fields:
+        if name not in fields and name.upper() not in parts:
             problems.append(f"cited field {name!r} is not in the alert")
 
     refs = evidence_refs(alert)
     for ref in output["evidence"]:
         if ref not in refs:
             problems.append(f"evidence {ref!r} is not in the input")
-    if output["assessment"] == "likely_false_positive" and not output["evidence"]:
+    if output["assessment"] == "likely_false_positive" and not (
+        set(output["evidence"]) & set(clearing_refs(alert))
+    ):
         problems.append("verdict: likely_false_positive without evidence")
     if output["assessment"] == "likely_false_positive" and alert.get("warning"):
         problems.append("verdict: likely_false_positive although a log contains instructions")
 
-    for name in unsupported_names(output["explanation"], [alert, playbooks]):
+    text = "\n".join(output[k] for k in ("explanation", "attack_signs", "normal_reason"))
+    for name in unsupported_names(text, [alert, playbooks]):
         problems.append(f"{name!r} in the explanation is not in the input")
 
     known = steps_by_id(playbooks)

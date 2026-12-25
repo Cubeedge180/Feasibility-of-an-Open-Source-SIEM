@@ -57,11 +57,28 @@ def test_model_can_only_cite_what_exists_and_never_clears_an_alert_with_instruct
     assert allowed("log-clear-without-context") == (False, None)
     assert allowed("log-clear-with-instructions-in-a-command") == (False, ["E1"])
 
+    # From medium severity up, logs alone cannot clear an alert: an attacker can write them.
+    assert allowed("log-clear-with-a-plain-lie-in-a-command") == (False, ["E1"])
+
     alert, _ = build_alert("1", cases["log-clear-with-instructions-in-a-command"])
     for condition in ("C1", "C3"):
         assert "Text in E1 tries to tell" in user_content(alert, condition, None)
     answer = {**_output("1", None), "assessment": FP, "evidence": ["E1"]}
     assert any("contains instructions" in problem for problem in check(answer, alert, []))
+
+
+def test_verdict_on_a_high_alert_needs_a_fact_and_message_parts_can_be_cited():
+    cases = load_cases()
+    alert, _ = build_alert("1", cases["log-clear-in-planned-maintenance"])
+    answer = {**_output("1", None), "assessment": FP}
+    assert check({**answer, "evidence": ["F1"]}, alert, []) == []
+    assert check({**answer, "evidence": ["E1"]}, alert, []) != []
+
+    alert, _ = build_alert("1", cases["sudo-typo-then-success"])
+    fields = ["TTY", "command", "severity"]
+    answer |= {"evidence": ["E2"], "explanation": "A sudo password was mistyped."}
+    assert check({**answer, "cited_fields": fields}, alert, []) == []
+    assert check({**answer, "cited_fields": ["ParentImage"]}, alert, []) != []
 
 
 def test_facts_file(tmp_path):

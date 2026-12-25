@@ -53,6 +53,8 @@ def _output(alert_id: str, step: str | None) -> dict[str, Any]:
     return {
         "alert_id": alert_id,
         "explanation": "The Security log was cleared.",
+        "attack_signs": "none",
+        "normal_reason": "none",
         "severity": "high",
         "assessment": "uncertain",
         "cited_fields": ["EventID"],
