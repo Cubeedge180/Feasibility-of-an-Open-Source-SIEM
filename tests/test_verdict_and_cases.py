@@ -6,7 +6,7 @@ from tests.test_triage_run import _output
 from triage.run import load_facts, user_content
 from triage.validate_output import check, schema_for
 
-TP, FP = "likely_true_positive", "likely_false_positive"
+TP, FP = "likely_attack", "likely_harmless"
 
 
 def _record(alert_id: str, verdict: str | None, condition: str = "C4", run: int = 1) -> dict:

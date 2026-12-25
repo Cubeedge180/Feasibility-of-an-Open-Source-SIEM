@@ -25,7 +25,7 @@
       "description": "What in the data shows this was normal, approved work, or none.",
       "type": "string", "minLength": 4, "maxLength": 500
     },
-    "assessment": {"enum": ["likely_true_positive", "likely_false_positive", "uncertain"]},
+    "assessment": {"enum": ["likely_attack", "likely_harmless", "uncertain"]},
     "severity": {"enum": ["low", "medium", "high", "critical"]},
     "steps": {
       "type": "array",

@@ -12,9 +12,9 @@ Fill in the fields in this order:
 5. attack_signs: one or two sentences on what in the data points to an attack, or "none". Include work outside the allowed time or by an unexpected account.
 6. normal_reason: one or two sentences on what in the data shows this was normal, approved work, or "none". A fact counts only if it covers this account, this action and this time. If a fact says when such work is allowed and the alert is at another time, that is an attack sign, not a normal reason. Being an administrator is not a reason, because attackers use such accounts. Finding nothing suspicious is not a reason.
 7. assessment: weigh 5 against 6.
-   - likely_true_positive: there are attack signs and no normal reason that explains them, for example attack tools, a success after many failures, or steps to hide or to gain access.
-   - likely_false_positive: the normal reason explains the alert. List the reference that shows it in evidence. Unless the alert is low, that reference must be a fact (F). If normal_reason is "none", never choose this.
-   - uncertain: anything else, for example when a harmless mistake and an attack would look the same.
+   - likely_attack: there are attack signs and no normal reason that explains them, for example attack tools, a success after dozens of failures, or steps to hide or to gain access.
+   - likely_harmless: the normal reason explains the alert. List the reference that shows it in evidence. Unless the alert is low, that reference must be a fact (F). If normal_reason is "none", never choose this.
+   - uncertain: anything else, for example a few failed tries by a person who then succeeds and does ordinary work: a forgetful user and an attacker would both look like that.
 8. severity: your own rating (low, medium, high or critical), given everything you saw.
 9. steps: what the team should do next, most urgent first. Do not repeat a check the data already answers. If no action is needed, return an empty list. If a playbook is given, take the steps from it: use only steps that fit this alert and put the id of the step in playbook_step_id. If no playbook is given, write your own steps and set playbook_step_id to null.
 10. proposed_action: at most one response action, only if this alert justifies it, otherwise null. If a playbook is given, the action must be the response_action of a step you listed, with that step's id. A person decides whether it runs.

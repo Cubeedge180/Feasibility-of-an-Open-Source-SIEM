@@ -29,7 +29,7 @@ LEFT JOIN LATERAL (
 ) t ON true
 CROSS JOIN LATERAL (
     SELECT CASE WHEN a.status <> 'new' AND t.validation_errors = '{}'
-                     AND t.output ->> 'assessment' = 'likely_false_positive'
+                     AND t.output ->> 'assessment' = 'likely_harmless'
                 THEN 'low' ELSE a.severity END AS priority
 ) p
 WHERE a.status <> 'closed'

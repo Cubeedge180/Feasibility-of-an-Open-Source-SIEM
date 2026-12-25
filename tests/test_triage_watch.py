@@ -51,7 +51,7 @@ def test_false_positive_lowers_priority_only_with_real_evidence(conn, evidence, 
     _make_due(conn)
     answer = {
         **_output("1", None),
-        "assessment": "likely_false_positive",
+        "assessment": "likely_harmless",
         "evidence": evidence,
         "steps": [],
     }

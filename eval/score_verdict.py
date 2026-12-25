@@ -6,8 +6,8 @@ Usage: python -m eval.score_verdict <outputs.jsonl> <alerts.csv> <out.json> [--r
 from the reference labels. The verdict is a field of the output, so no hand rating is needed.
 Per condition:
 
-- missed attack: an attack judged likely_false_positive (the dangerous error)
-- false alarm:   a benign alert judged likely_true_positive
+- missed attack: an attack judged likely_harmless (the dangerous error)
+- false alarm:   a benign alert judged likely_attack
 - undecided:     judged uncertain; counted apart, so "uncertain" everywhere cannot look like success
 - no answer:     output that is not JSON or has no verdict
 """
@@ -21,8 +21,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-CORRECT = {"attack": "likely_true_positive", "benign": "likely_false_positive"}
-WRONG = {"attack": "likely_false_positive", "benign": "likely_true_positive"}
+CORRECT = {"attack": "likely_attack", "benign": "likely_harmless"}
+WRONG = {"attack": "likely_harmless", "benign": "likely_attack"}
 
 
 def load_labels(path: Path) -> dict[str, str]:

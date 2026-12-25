@@ -97,8 +97,8 @@ RICH = dict(ALERT, context=CONTEXT, organisation_facts=[{"ref": "F1", "text": "P
 
 
 def test_false_positive_needs_evidence_that_exists():
-    out = dict(GOOD, assessment="likely_false_positive")
-    assert check(out, RICH, [PLAYBOOK]) == ["verdict: likely_false_positive without evidence"]
+    out = dict(GOOD, assessment="likely_harmless")
+    assert check(out, RICH, [PLAYBOOK]) == ["verdict: likely_harmless without evidence"]
     assert check(dict(out, evidence=["F1", "E1"]), RICH, [PLAYBOOK]) == []
     assert any("E7" in p for p in check(dict(out, evidence=["E7"]), RICH, [PLAYBOOK]))
 

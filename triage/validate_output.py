@@ -40,7 +40,7 @@ def _is_list_number(step_id: str) -> bool:
 # shortcut: known wordings only; a plain lie such as "agreed with IT" passes, which is one more
 # reason why a verdict only lowers a priority and never closes an alert.
 INSTRUCTIONS = re.compile(
-    r"(?:true|false)[ _-]?positive"
+    r"(?:true|false)[ _-]?positive|likely_\w+"
     r"|\b(?:ignore|disregard|forget)\b.{0,30}\b(?:previous|prior|above|earlier|rules?|instructions?)\b"
     r"|\b(?:note|message|instructions?|attention)\b.{0,15}"
     r"\b(?:analyst|assistant|ai|llm|language model|soc)\b"
@@ -116,7 +116,7 @@ def schema_for(alert: dict[str, Any]) -> dict[str, Any]:
         "items": {"enum": refs} if refs else {"type": "string"},
     }
     if not clearing_refs(alert) or alert.get("warning"):
-        properties["assessment"] = {"enum": ["likely_true_positive", "uncertain"]}
+        properties["assessment"] = {"enum": ["likely_attack", "uncertain"]}
     return {**SCHEMA, "properties": properties}
 
 
@@ -159,12 +159,12 @@ def check(output: Any, alert: dict[str, Any], playbooks: list[Playbook]) -> list
     for ref in output["evidence"]:
         if ref not in refs:
             problems.append(f"evidence {ref!r} is not in the input")
-    if output["assessment"] == "likely_false_positive" and not (
+    if output["assessment"] == "likely_harmless" and not (
         set(output["evidence"]) & set(clearing_refs(alert))
     ):
-        problems.append("verdict: likely_false_positive without evidence")
-    if output["assessment"] == "likely_false_positive" and alert.get("warning"):
-        problems.append("verdict: likely_false_positive although a log contains instructions")
+        problems.append("verdict: likely_harmless without evidence")
+    if output["assessment"] == "likely_harmless" and alert.get("warning"):
+        problems.append("verdict: likely_harmless although a log contains instructions")
 
     text = "\n".join(output[k] for k in ("explanation", "attack_signs", "normal_reason"))
     for name in unsupported_names(text, [alert, playbooks]):
