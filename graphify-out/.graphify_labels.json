@@ -1,5 +1,4 @@
 {
-  "0": "Lab Build and Attack Runs",
   "3": "Fluent Bit Agent Installers",
   "4": "PostgreSQL Schema Migrations",
   "5": "CI Pipeline",
@@ -22,7 +21,6 @@
   "31": "Human Approval and Grounding",
   "33": "Ingest Service Readme",
   "34": "Events and Alerts Tables",
-  "35": "Evidence Logging and Status",
   "36": "F8 Threshold Decisions",
   "37": "YAML Lint Config",
   "38": "Lab Decisions and Secret Guards",
@@ -37,7 +35,6 @@
   "47": "Setup Skills Agent Config",
   "48": "To-spec Agent Config",
   "49": "To-tickets Agent Config",
-  "50": "Statistics and Fallback Claim",
   "52": "Code-review Agent Config",
   "53": "Codebase-design Agent Config",
   "54": "Diagnosing-bugs Agent Config",

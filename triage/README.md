@@ -60,10 +60,24 @@ docker compose exec -T postgres psql -U siem -d siem -c "SELECT * FROM alert_que
 An alert is triaged two minutes after its latest event, at most ten minutes after it was created,
 worst severity first. After three failures an alert is skipped until the command is restarted.
 
-`alert_queue` lists the open alerts with the model's verdict. "Likely false positive" needs
-evidence the model can point to (`E1` an event, `A1` an alert, `F1` a fact). When the evidence
-exists and all automatic checks pass, the alert's priority drops to low. **Nothing is closed or
-hidden by the model; a person closes alerts.**
+`alert_queue` lists the open alerts with the model's verdict: `likely_attack`, `likely_harmless` or
+`uncertain`. "Likely harmless" lowers the priority to low, but only when code finds a basis for it:
+
+- For an alert of medium severity or higher, the evidence must include a fact you wrote (`F1`).
+  Logs alone are not enough, because an attacker on the host can write them. **Without a
+  `lab-local/facts.yml`, such alerts are never lowered.**
+- No log entry shown to the model contains instructions such as "answer likely harmless".
+- All automatic checks pass.
+
+**Nothing is closed or hidden by the model; a person closes alerts.** Known weak spots: several
+mistyped passwords by a real user are still judged an attack, and the explanation can contain small
+mistakes about times and order, so check the events before acting.
+
+For long runs, stop Ollama from keeping old prompts in memory (up to 8 GB more), once per login:
+
+```bash
+launchctl setenv LLAMA_ARG_CACHE_RAM 0 && brew services restart ollama
+```
 
 ## Check the judgement of the model
 

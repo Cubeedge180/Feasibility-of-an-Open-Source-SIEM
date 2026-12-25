@@ -23,7 +23,7 @@ AFTER = timedelta(minutes=2)
 MAX_EVENTS = 30
 MAX_LOGIN_EVENTS = 15  # leaves room for process starts
 MAX_ALERTS = 10
-MAX_CHARS = 7000  # of all events together; keeps the prompt inside NUM_CTX
+MAX_CHARS = 5000  # of all events together; random-looking text needs about 0.6 tokens a character
 MAX_VALUE = 200
 FETCH_LIMIT = 5000
 

@@ -79,7 +79,7 @@ def evidence_refs(alert: dict[str, Any]) -> list[str]:
 
 
 def clearing_refs(alert: dict[str, Any]) -> list[str]:
-    """The references that can support "likely false positive".
+    """The references that can support "likely harmless".
 
     An attacker on the host decides what its logs say, so from medium severity up only a fact
     about the organisation counts. For a low alert any evidence does: its priority cannot drop.
@@ -112,7 +112,7 @@ def schema_for(
 ) -> dict[str, Any]:
     """The output schema, narrowed to what this alert allows (D24).
 
-    Only evidence that exists can be cited. "Likely false positive" is not offered when nothing
+    Only evidence that exists can be cited. "Likely harmless" is not offered when nothing
     could support it (clearing_refs) or when a log entry contains instructions. Live triage also
     limits field names and step ids to real ones; the experiment does not, because there an
     invented name is one of the errors being measured.

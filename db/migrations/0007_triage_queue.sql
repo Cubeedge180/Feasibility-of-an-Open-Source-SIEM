@@ -10,7 +10,7 @@ ALTER TABLE alerts ADD COLUMN occurrences integer NOT NULL DEFAULT 1 CHECK (occu
 CREATE INDEX alerts_group_idx ON alerts (group_key, host, last_event_time)
     WHERE group_key IS NOT NULL;
 
--- What a person works from. The model never closes or hides an alert: a "likely false positive"
+-- What a person works from. The model never closes or hides an alert: a "likely harmless"
 -- that passed every automatic check only lowers the priority shown here. The verdict stops
 -- counting when the alert gets worse and goes back to 'new'.
 CREATE VIEW alert_queue AS

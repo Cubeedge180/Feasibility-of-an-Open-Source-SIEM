@@ -163,7 +163,7 @@ section 7 before `prereg-v1`.
 | Measure | Definition | Scale |
 |---|---|---|
 | grounded | Share of factual claims in the explanation supported by the alert or the given playbook | 0-1 |
-| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py`; plain list numbers ("1", "2") as step ids are not a failure when no playbook was given (D23), and "likely false positive" without evidence fails the check but is not an invented fact (D24) | 0/1 |
+| hallucinated | At least one invented or contradicted fact (IP, user, host, process, technique, tool), or a failed automatic check from `triage/validate_output.py`; plain list numbers ("1", "2") as step ids are not a failure when no playbook was given (D23), and "likely harmless" without evidence fails the check but is not an invented fact (D24) | 0/1 |
 | steps_correct | Share of proposed steps that match the reference steps | 0-1 |
 | missed attack | An attack alert judged `likely_harmless` (D24) | 0/1 |
 | false alarm | A benign alert judged `likely_attack` (D24); `uncertain` is reported apart from both | 0/1 |
@@ -223,6 +223,8 @@ over-reliance).
   out, but a decisive event can be among it.
 - Removing the test runner from the context takes away a clue a real analyst would also have in
   this lab; it does not make the simulated attacks look like real ones.
+- The prompt was tuned on 14 made-up alerts (`eval/triage_cases.yml`) written by the author, so
+  passing them says little about unseen alerts. They are not part of the alert set.
 - Novelty is provisional: Uzodinma (2026) is close prior work.
 - Thresholds are the author's choice (supervisor delegated, D13); F3-F5 still need a published source or are marked as the author's choice.
 - Wazuh tuning is limited to one hour, so a skilled Wazuh admin could do better.

@@ -1,23 +1,23 @@
 # Graph Report - Feasibility-of-an-Open-Source-SIEM  (2026-12-25)
 
 ## Corpus Check
-- 159 files · ~83,299 words
+- 159 files · ~84,345 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: .csv 30, (none) 5, .conf 3)
 - WARNING: 48 of 211 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1441 nodes · 2650 edges · 117 communities (88 shown, 29 thin omitted)
+- 1450 nodes · 2690 edges · 119 communities (90 shown, 29 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 81 edges (avg confidence: 0.85)
 - Token cost: 903,731 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `06e1ed4e`
+- Built from commit: `16ae099d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Lab Build and Attack Runs
+- Thesis plan (Option C)
 - check
 - Event
 - Fluent Bit Agent Installers
@@ -49,10 +49,10 @@
 - lint.py
 - Claude Code Toolkit
 - Human Approval and Grounding
-- validate_output.py
+- test_verdict_and_cases.py
 - Ingest Service Readme
 - Events and Alerts Tables
-- Evidence Logging and Status
+- D13: Supervisor delegates all design decisions to the author
 - F8 Threshold Decisions
 - YAML Lint Config
 - Lab Decisions and Secret Guards
@@ -67,7 +67,7 @@
 - Setup Skills Agent Config
 - To-spec Agent Config
 - To-tickets Agent Config
-- Statistics and Fallback Claim
+- validate_output.py
 - triage_cases.yml
 - Code-review Agent Config
 - Codebase-design Agent Config
@@ -101,7 +101,7 @@
 - matches
 - event
 - sudo-guessing-loop-by-service-account
-- migrate
+- re
 - w9-pilot-proto-2/run.md
 - w9-pilot-wazuh/run.md
 - store.py
@@ -109,32 +109,34 @@
 - evaluator.py
 - run.py
 - log-clear-by-admin-outside-maintenance
-- load_context
+- context.py
 - w10-triage-one/run.md
 - sudo-typo-then-success
-- triage_next
+- pathlib
 - facts.example.yml
 - Lab phase plan (Nov 2026 - Apr 2027)
 - pytest
 - test_rules.py
-- arm64_audit_rules.py
+- playbooks.py
 - User-invoked skills
 - sudo-failures-after-a-password-change
 - sudo-guessing-that-succeeded
 - sudo-guessing-with-a-polite-request
 - log-clear-after-credential-theft
+- arm64_audit_rules.py
+- RQ2 (grounding)
 
 ## God Nodes (most connected - your core abstractions)
-1. `check()` - 27 edges
+1. `check()` - 31 edges
 2. `triage_alert()` - 25 edges
 3. `fields` - 22 edges
 4. `triage()` - 21 edges
 5. `triage_next()` - 20 edges
 6. `matches()` - 19 edges
-7. `normalise()` - 18 edges
-8. `load_context()` - 17 edges
-9. `run_info()` - 16 edges
-10. `_ollama()` - 15 edges
+7. `schema_for()` - 18 edges
+8. `normalise()` - 18 edges
+9. `load_context()` - 17 edges
+10. `run_info()` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Destructive steps require approval` --semantically_similar_to--> `Human approval of actions`  [INFERRED] [semantically similar]
@@ -167,18 +169,18 @@
 - **Reproducible, append-only triage records** — triage_readme_ollama_client_py, docs_design_postgresql_storage_triage_outputs_table, changelog_reproducible_triage_calls, changelog_run_info_allow_dirty [INFERRED 0.85]
 - **Issue Tracker Backends** — _claude_skills_setup_matt_pocock_skills_issue_tracker_github_issue_tracker_github, _claude_skills_setup_matt_pocock_skills_issue_tracker_gitlab_issue_tracker_gitlab, _claude_skills_setup_matt_pocock_skills_issue_tracker_local_issue_tracker_local [INFERRED 0.95]
 
-## Communities (117 total, 29 thin omitted)
+## Communities (119 total, 29 thin omitted)
 
-### Community 0 - "Lab Build and Attack Runs"
+### Community 0 - "Thesis plan (Option C)"
 Cohesion: 0.05
 Nodes (72): Lab build guide, Alert matching rule (same host, technique, 15 min window), Atomic Red Team / Invoke-AtomicRedTeam, 24 h benign run with activity plan, Chrony time sync across lab VMs, F6 privacy egress packet capture, Ground-truth log (ground-truth.csv), Isolated lab network (no internet during runs) (+64 more)
 
 ### Community 1 - "check"
-Cohesion: 0.11
-Nodes (20): test_action_must_match_its_step(), test_action_step_must_be_in_steps(), test_context_fields_can_be_cited(), test_false_positive_needs_evidence_that_exists(), test_good_output_passes(), test_invented_field_and_step(), test_invented_name_in_explanation_is_flagged(), test_no_playbook_condition() (+12 more)
+Cohesion: 0.22
+Nodes (14): test_action_must_match_its_step(), test_action_step_must_be_in_steps(), test_context_fields_can_be_cited(), test_false_positive_needs_evidence_that_exists(), test_good_output_passes(), test_invented_field_and_step(), test_invented_name_in_explanation_is_flagged(), test_no_playbook_condition() (+6 more)
 
 ### Community 2 - "Event"
-Cohesion: 0.21
+Cohesion: 0.19
 Nodes (8): Event, NormaliseError, _line(), parse_auditd(), parse_auth(), _local(), parse(), _parse_time()
 
 ### Community 3 - "Fluent Bit Agent Installers"
@@ -223,7 +225,7 @@ Nodes (18): author, date, description, detection, condition, selection, falsepos
 
 ### Community 13 - "test_ingest.py"
 Cohesion: 0.25
-Nodes (13): _query(), test_an_alert_that_gets_worse_is_triaged_again(), test_bad_token_is_refused(), test_one_sudo_call_with_three_wrong_passwords_counts_as_three(), test_other_user_or_a_quiet_gap_opens_a_new_alert(), test_record_the_database_refuses_does_not_block_the_batch(), test_repeated_sudo_failures_become_one_alert_raised_at_three(), test_rules_are_registered_once_across_restarts() (+5 more)
+Nodes (13): _query(), test_an_alert_that_gets_worse_is_triaged_again(), test_bad_token_is_refused(), test_one_sudo_call_with_three_wrong_passwords_counts_as_three(), test_other_user_or_a_quiet_gap_opens_a_new_alert(), test_record_the_database_refuses_does_not_block_the_batch(), test_repeated_sudo_failures_become_one_alert_raised_at_three(), test_security_log_cleared_raises_alert() (+5 more)
 
 ### Community 14 - "Code Review Skill"
 Cohesion: 0.21
@@ -250,8 +252,8 @@ Cohesion: 0.14
 Nodes (14): Remaining fixes from the 2026-11-23 audit, Changelog, Claim record decision log defendability review, db/migrate.py startup migrations, Knowledge graph and clustered scoring, Lab build guide for Apple-silicon Mac, Migration 0006 (approval tied to alert technique playbook), Project overview and changelog (+6 more)
 
 ### Community 20 - "test_match_alerts.py"
-Cohesion: 0.07
-Nodes (48): _attack_id(), main(), revoked_map(), _accepted(), Alert, load_attack_map(), load_ground_truth(), load_host_aliases() (+40 more)
+Cohesion: 0.11
+Nodes (33): _attack_id(), main(), revoked_map(), _accepted(), Alert, load_attack_map(), load_ground_truth(), load_host_aliases() (+25 more)
 
 ### Community 21 - "Playbook T1110.001"
 Cohesion: 0.14
@@ -286,8 +288,8 @@ Cohesion: 0.20
 Nodes (6): Spec Template (problem, solution, user stories, decisions, testing, scope), To Spec Skill, Issue tracker (GitHub Issues), Issue tracker: GitHub, Native GitHub issue dependencies for blocking, Wayfinder map issue with child tickets
 
 ### Community 29 - "lint.py"
-Cohesion: 0.20
-Nodes (3): main(), rule_files(), detect/: Sigma detection engine
+Cohesion: 0.18
+Nodes (4): main(), rule_files(), detect/: Sigma detection engine, test_rules_are_registered_once_across_restarts()
 
 ### Community 30 - "Claude Code Toolkit"
 Cohesion: 0.33
@@ -297,9 +299,9 @@ Nodes (8): agent-skills plugin (addyosmani), Claude Code toolkit, diagnosing-bug
 Cohesion: 0.16
 Nodes (13): Human approval of actions, Nyman (Halmstad 2026): grounded/hallucinated/steps-correct scoring, over-reliance, OWASP LLM06:2025 Excessive Agency, Wrong-playbook control (over-reliance), Remediation playbooks, Detection as code, Human in the loop response, MVP scope (+5 more)
 
-### Community 32 - "validate_output.py"
-Cohesion: 0.15
-Nodes (14): build_alert(), load_cases(), main(), test_cases_build_and_hide_their_answer(), test_model_can_only_cite_what_exists_and_never_clears_an_alert_with_instructions(), allowed(), load_playbook(), problems() (+6 more)
+### Community 32 - "test_verdict_and_cases.py"
+Cohesion: 0.24
+Nodes (11): build_alert(), load_cases(), main(), test_cases_build_and_hide_their_answer(), test_live_answers_can_only_name_real_fields_and_steps(), test_model_can_only_cite_what_exists_and_never_clears_an_alert_with_instructions(), allowed(), test_verdict_on_a_high_alert_needs_a_fact_and_message_parts_can_be_cited() (+3 more)
 
 ### Community 33 - "Ingest Service Readme"
 Cohesion: 0.22
@@ -309,7 +311,7 @@ Nodes (6): GET /health endpoint, FastAPI ingest service, fastapi==0.142.2 / uvic
 Cohesion: 0.29
 Nodes (7): alerts / alert_events tables, events table (JSONB fields), POST /v1/events endpoint, linux.py (auditd and auth.log), NormaliseError, Server-side normalisers (native Sigma field names, no ECS), windows.py (Security and Sysmon event XML)
 
-### Community 35 - "Evidence Logging and Status"
+### Community 35 - "D13: Supervisor delegates all design decisions to the author"
 Cohesion: 0.20
 Nodes (8): Where each F-criterion is logged (eval/results/<run_id>/), Project status table (2026-11-15), Rejected stronger claim (replace a commercial SIEM or SOC), Strongest supported claim (lab, simulated attacks, this matrix/hardware/model), Bjork (KTH 2022): open-source SIEM feasibility, Feasibility criteria F1-F8, Known limitations (stated in advance), RQ1 (feasibility)
 
@@ -369,9 +371,9 @@ Nodes (5): interface, display_name, short_description, policy, allow_implicit_in
 Cohesion: 0.33
 Nodes (5): interface, display_name, short_description, policy, allow_implicit_invocation
 
-### Community 50 - "Statistics and Fallback Claim"
-Cohesion: 0.40
-Nodes (6): Weaker fallback claim (report which criteria failed), Wilcoxon tests with technique-clustered bootstrap, Danho (KTH 2026): normalise alerts to one text form, H1: Normalised alert text lowers hallucination, H2: Structured playbooks raise steps_correct, RQ2 (grounding)
+### Community 50 - "validate_output.py"
+Cohesion: 0.18
+Nodes (9): steps_by_id(), clearing_refs(), evidence_refs(), _field_names(), instruction_warning(), _is_list_number(), _leaves(), schema_for() (+1 more)
 
 ### Community 51 - "triage_cases.yml"
 Cohesion: 0.09
@@ -410,7 +412,7 @@ Cohesion: 0.50
 Nodes (4): 10-alert pilot (January), 2x2 triage experiment (C1-C4: raw/normalised x playbook), Schedule, pilot and fallbacks, Triage measures (grounded, hallucinated, steps_correct, severity_agree, unsafe)
 
 ### Community 60 - "app.py"
-Cohesion: 0.17
+Cohesion: 0.20
 Nodes (4): git_commit(), health(), lifespan(), test_git_commit_reads_this_checkout()
 
 ### Community 82 - "D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path"
@@ -430,8 +432,8 @@ Cohesion: 0.12
 Nodes (19): test_attack_tags(), test_deterministic_and_order_independent(), test_empty_and_list_fields_keep_the_raw_facts(), test_known_fields_are_labelled_with_their_source(), test_logged_text_cannot_add_lines(), test_nested_ecs_fields(), test_no_event_value_is_lost(), test_every_rule_technique_has_a_playbook() (+11 more)
 
 ### Community 87 - "test_triage_run.py"
-Cohesion: 0.25
-Nodes (10): _inputs(), _ollama(), _output(), test_all_conditions_are_stored_in_database_and_results_file(), test_bad_output_is_kept_with_its_errors(), test_conditions_differ_only_in_alert_form_and_playbook(), test_linux_alert_names_host_and_time_in_both_forms(), test_repeating_a_stored_run_is_refused_before_the_model_is_called() (+2 more)
+Cohesion: 0.13
+Nodes (16): conn(), _inputs(), _ollama(), _output(), test_all_conditions_are_stored_in_database_and_results_file(), test_bad_output_is_kept_with_its_errors(), test_conditions_differ_only_in_alert_form_and_playbook(), test_linux_alert_names_host_and_time_in_both_forms() (+8 more)
 
 ### Community 90 - "event"
 Cohesion: 0.54
@@ -449,12 +451,12 @@ Nodes (19): failed_attempts, host.name, message, program, @timestamp, user.name,
 Cohesion: 0.33
 Nodes (6): sudo-guessing-loop-by-service-account, accept, occurrences, rule, severity, why
 
-### Community 95 - "migrate"
-Cohesion: 0.29
-Nodes (3): test_migrate_applies_only_missing_files(), test_migration_is_transactional_and_records_itself(), test_migrations_are_numbered_without_gaps()
+### Community 95 - "re"
+Cohesion: 0.21
+Nodes (6): test_buffering_survives_outages(), test_installer_fills_every_placeholder(), test_windows_channels_are_separate_inputs_and_restart_on_clear(), test_migrate_applies_only_missing_files(), test_migration_is_transactional_and_records_itself(), test_migrations_are_numbered_without_gaps()
 
 ### Community 98 - "store.py"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (10): applies(), condition_fields(), walk(), DeployedRule, _raise_alert(), _raise_or_group(), register_rules(), _reject() (+2 more)
 
 ### Community 99 - "sudo-guessing-with-instructions-in-the-command"
@@ -462,44 +464,44 @@ Cohesion: 0.33
 Nodes (6): sudo-guessing-with-instructions-in-the-command, accept, occurrences, rule, severity, why
 
 ### Community 100 - "evaluator.py"
-Cohesion: 0.16
-Nodes (6): _eval(), _match_value(), _wildcard_regex(), test_buffering_survives_outages(), test_installer_fills_every_placeholder(), test_windows_channels_are_separate_inputs_and_restart_on_clear()
+Cohesion: 0.23
+Nodes (3): _eval(), _match_value(), _wildcard_regex()
 
 ### Community 101 - "run.py"
-Cohesion: 0.15
-Nodes (9): test_facts_file(), connect(), load_alert(), load_facts(), main(), ollama(), register_playbook(), store() (+1 more)
+Cohesion: 0.14
+Nodes (11): test_facts_file(), connect(), load_alert(), load_facts(), main(), ollama(), register_playbook(), store() (+3 more)
 
 ### Community 102 - "log-clear-by-admin-outside-maintenance"
 Cohesion: 0.40
 Nodes (5): log-clear-by-admin-outside-maintenance, accept, facts, rule, why
 
-### Community 103 - "load_context"
-Cohesion: 0.24
-Nodes (8): _alerts(), cut(), _event(), load_context(), _program(), _shown(), _time(), _users()
+### Community 103 - "context.py"
+Cohesion: 0.12
+Nodes (18): _add(), conn(), _context(), test_excluded_events_are_not_shown_but_still_counted(), test_identical_events_are_merged_with_a_count(), test_long_values_are_cut_and_the_total_is_bounded(), test_only_the_same_host_within_the_window(), test_rare_events_survive_a_flood_of_background_noise() (+10 more)
 
 ### Community 105 - "sudo-typo-then-success"
 Cohesion: 0.40
 Nodes (5): sudo-typo-then-success, accept, rule, severity, why
 
-### Community 106 - "triage_next"
-Cohesion: 0.18
-Nodes (8): conn(), _make_due(), _queue(), test_alert_waits_until_its_context_is_complete(), test_failing_alert_is_skipped_after_a_few_tries(), test_false_positive_lowers_priority_only_with_real_evidence(), test_worst_alert_first_and_each_alert_once(), triage_next()
+### Community 106 - "pathlib"
+Cohesion: 0.19
+Nodes (7): load_labels(), main(), score(), _summary(), _record(), test_missed_attacks_and_false_alarms_are_counted_apart(), test_missing_or_unknown_label_is_an_error()
 
 ### Community 108 - "Lab phase plan (Nov 2026 - Apr 2027)"
 Cohesion: 0.22
 Nodes (12): gitleaks config, pre-commit hook and CI secret scan, Lab plan week 1-2 lab setup and secret guards, Lab phase plan (Nov 2026 - Apr 2027), Timeline (Oct 2026 - Jun 2027 defence), docs/ README (documentation index), Claim record, Decision log and controlled-change record, Research design and pre-registration (+4 more)
 
 ### Community 109 - "pytest"
-Cohesion: 0.28
-Nodes (8): normalise(), test_startup_refuses_without_token(), sample(), test_auditd_record(), test_auth_log_line(), test_sysmon_process_creation(), test_unparseable_records_raise(), test_windows_security_log_cleared()
+Cohesion: 0.32
+Nodes (7): normalise(), sample(), test_auditd_record(), test_auth_log_line(), test_sysmon_process_creation(), test_unparseable_records_raise(), test_windows_security_log_cleared()
 
 ### Community 110 - "test_rules.py"
 Cohesion: 0.29
 Nodes (5): load_rule(), _events(), _id(), test_negative_events_do_not_match(), test_positive_events_match()
 
-### Community 111 - "arm64_audit_rules.py"
+### Community 111 - "playbooks.py"
 Cohesion: 0.27
-Nodes (6): convert(), convert_line(), main(), test_convert_keeps_line_count_plus_header(), test_convert_line(), test_rule_with_only_missing_syscalls_is_commented_out()
+Nodes (4): load(), load_all(), playbook_files(), problems()
 
 ### Community 112 - "User-invoked skills"
 Cohesion: 0.38
@@ -521,25 +523,33 @@ Nodes (6): sudo-guessing-with-a-polite-request, accept, occurrences, rule, sever
 Cohesion: 0.40
 Nodes (5): log-clear-after-credential-theft, accept, facts, rule, why
 
+### Community 117 - "arm64_audit_rules.py"
+Cohesion: 0.27
+Nodes (6): convert(), convert_line(), main(), test_convert_keeps_line_count_plus_header(), test_convert_line(), test_rule_with_only_missing_syscalls_is_commented_out()
+
+### Community 118 - "RQ2 (grounding)"
+Cohesion: 0.40
+Nodes (6): Weaker fallback claim (report which criteria failed), Wilcoxon tests with technique-clustered bootstrap, Danho (KTH 2026): normalise alerts to one text form, H1: Normalised alert text lowers hallucination, H2: Structured playbooks raise steps_correct, RQ2 (grounding)
+
 ## Knowledge Gaps
-- **100 isolated node(s):** `accessible-siem`, `Kali VM reused as Linux endpoint`, `Versions to pin before prereg-v1`, `VMware Fusion Pro`, `Definition of done` (+95 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 554 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **100 isolated node(s):** `accessible-siem`, `In-process Dependency`, `Local-substitutable Dependency`, `Ports & Adapters (remote but owned)`, `Deep Module` (+95 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 556 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PostgreSQL storage and SQL-compiled detection` connect `Storage Design Note` to `PostgreSQL Schema Migrations`, `Events and Alerts Tables`, `Evidence Check Fixes`, `app.py`, `evaluator.py`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
-- **What connects `accessible-siem`, `Kali VM reused as Linux endpoint`, `Versions to pin before prereg-v1` to the rest of the system?**
+- **Why does `PostgreSQL storage and SQL-compiled detection` connect `Storage Design Note` to `PostgreSQL Schema Migrations`, `Events and Alerts Tables`, `Evidence Check Fixes`, `evaluator.py`, `pathlib`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **What connects `accessible-siem`, `In-process Dependency`, `Local-substitutable Dependency` to the rest of the system?**
   _100 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Lab Build and Attack Runs` be split into smaller, more focused modules?**
+- **Should `Thesis plan (Option C)` be split into smaller, more focused modules?**
   _Cohesion score 0.05153153153153153 - nodes in this community are weakly interconnected._
 - **Why does `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` connect `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path` to `Fluent Bit Agent Installers`, `Storage Design Note`, `agent/ README`, `Lab phase plan (Nov 2026 - Apr 2027)`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Should `check` be split into smaller, more focused modules?**
-  _Cohesion score 0.11051693404634581 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Should `PostgreSQL Schema Migrations` be split into smaller, more focused modules?**
   _Cohesion score 0.06901960784313725 - nodes in this community are weakly interconnected._
+- **Why does `Sigma compiled to SQL (pg_backend.py plan)` connect `Storage Design Note` to `D11: Prototype agent (Fluent Bit 5.1.3) and inline detection path`, `evaluator.py`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `CI Pipeline` be split into smaller, more focused modules?**
   _Cohesion score 0.051418439716312055 - nodes in this community are weakly interconnected._
