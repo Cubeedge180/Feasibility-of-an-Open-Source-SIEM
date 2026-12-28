@@ -63,7 +63,8 @@ worst severity first. After three failures an alert is skipped until the command
 `alert_queue` lists the open alerts with the model's verdict: `likely_attack`, `likely_harmless` or
 `uncertain`. "Likely harmless" lowers the priority to low, but only when code finds a basis for it:
 
-- For an alert of medium severity or higher, the evidence must include a fact you wrote (`F1`).
+- For an alert of medium severity or higher, the evidence must include a fact you wrote (`F1`)
+  that names the account that acted (D25).
   Logs alone are not enough, because an attacker on the host can write them. **Without a
   `lab-local/facts.yml`, such alerts are never lowered.**
 - No log entry shown to the model contains instructions such as "answer likely harmless".

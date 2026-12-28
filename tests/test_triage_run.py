@@ -20,7 +20,7 @@ SAMPLES = Path(__file__).parent / "samples"
 TOKEN = "test-token-not-secret"
 DIGEST = "a" * 64
 COMMIT = "b" * 40
-FACTS = [{"ref": "F1", "text": "The account itadmin belongs to the IT administrator."}]
+FACTS = [{"ref": "F1", "text": "The account labadmin belongs to the IT administrator."}]
 SUDO_LINE = (
     "2026-12-17T16:00:03.200000+02:00 kali sudo:      art : 1 incorrect password attempt ;"
     " TTY=unknown ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/whoami"

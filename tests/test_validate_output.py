@@ -93,7 +93,9 @@ CONTEXT = {
     "alerts": [],
     "events": [{"ref": "E1", "fields": {"Image": "C:\\Windows\\System32\\wevtutil.exe"}}],
 }
-RICH = dict(ALERT, context=CONTEXT, organisation_facts=[{"ref": "F1", "text": "Patch night."}])
+RICH = dict(
+    ALERT, context=CONTEXT, organisation_facts=[{"ref": "F1", "text": "labadmin patches at night."}]
+)
 
 
 def test_false_positive_needs_evidence_that_exists():

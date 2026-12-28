@@ -1,5 +1,4 @@
 {
-  "3": "Fluent Bit Agent Installers",
   "4": "PostgreSQL Schema Migrations",
   "5": "CI Pipeline",
   "6": "Blind Rating and Scoring",
@@ -7,7 +6,6 @@
   "10": "Codebase Design Vocabulary",
   "11": "Wazuh Baseline Setup",
   "12": "Log Clear Sigma Rule",
-  "14": "Code Review Skill",
   "16": "ADR and Glossary Rules",
   "17": "GitHub Issue Tracker",
   "18": "Storage Design Note",
@@ -26,7 +24,6 @@
   "38": "Lab Decisions and Secret Guards",
   "39": "Domain Docs Layout",
   "40": "Lab Time Server",
-  "41": "Evidence Check Fixes",
   "42": "Grill-me Agent Config",
   "43": "Grill-with-docs Agent Config",
   "44": "Handoff Agent Config",
