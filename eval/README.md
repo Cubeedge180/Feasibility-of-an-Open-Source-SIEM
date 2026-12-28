@@ -17,6 +17,19 @@ python -m eval.score_triage eval/results/<run>/key.csv eval/results/<run>/rating
 technique, from the reference labels. The scores report each test per alert
 and technique-clustered; `claim_supported` is the clustered verdict.
 
+False alarms and missed attacks come from the model's own verdict, so they need no hand rating:
+
+```sh
+python -m eval.score_verdict eval/results/<run>/outputs.jsonl eval/triage_set/alerts.csv \
+    eval/results/<run>/verdict.json
+```
+
+It needs a third column in `alerts.csv`, `label` (`attack` or `benign`). "Uncertain" is counted
+apart from right and wrong.
+
+`python -m eval.check_triage_cases` runs made-up alerts through the real model while the prompt is
+being improved. Its results are not thesis data.
+
 - `triage_set/`: the labelled alert set and reference labels (to come).
 Attack runs (F3, F5): `python -m eval.match_alerts <run>/ground-truth.csv --siem prototype|wazuh <alerts file>`
 writes `matched.csv` (MTTD per test) and `unmatched-alerts.csv`; rule in

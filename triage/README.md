@@ -18,11 +18,18 @@ response action, as JSON matching [output_schema.json](output_schema.json).
   `run_info()` refuses a tree with uncommitted changes unless `allow_dirty=True` (pilot only).
   The caller passes the `httpx.Client`; give it a long timeout (for example
   `httpx.Client(base_url=..., timeout=300)`), since httpx's 5 s default times out on a 7-8B model.
-- `prompts/triage_v1.txt`: the system prompt, the same in all four conditions. A changed prompt
-  is a new file, so old results keep their hash.
+- `prompts/`: the system prompt, the same in all four conditions. A changed prompt is a new file,
+  so old results keep their hash. `triage_v2.txt` is current; the W10 results used `triage_v1.txt`.
+- `context.py`: what else happened on the same host from one hour before the alert to two minutes
+  after it. Equal events are merged with a count, rare programs and the same user come first, and
+  the model is told how many events of each type were left out.
+- `facts.example.yml`: copy it to `lab-local/facts.yml` (git-ignored) and write down facts about
+  the organisation, such as who the administrators are and when maintenance happens. The facts are
+  part of the saved model input, so do not write secrets or addresses there.
 - `run.py`: triages one stored alert in the chosen conditions and saves each output to
   `<out_dir>/outputs.jsonl` and to the `triage_outputs` table. It refuses uncommitted code and
   a run that is already stored.
+- `watch.py`: triages new alerts by itself (see below).
 
 ## Triage one stored alert (Mac)
 
@@ -38,6 +45,49 @@ python -m triage.run <alert_id> eval/results/<run_id> --runs 2
 ```
 
 `--conditions C4` limits the run to one condition.
+
+In the experiment the lab's own test runner is hidden from the context, because it would give the
+answer away. Live triage hides nothing.
+
+## Triage new alerts automatically (Mac)
+
+```bash
+set -a; . ./.env; set +a
+python -m triage.watch                # Ctrl-C stops it
+docker compose exec -T postgres psql -U siem -d siem -c "SELECT * FROM alert_queue"
+```
+
+An alert is triaged two minutes after its latest event, at most ten minutes after it was created,
+worst severity first. After three failures an alert is skipped until the command is restarted.
+
+`alert_queue` lists the open alerts with the model's verdict: `likely_attack`, `likely_harmless` or
+`uncertain`. "Likely harmless" lowers the priority to low, but only when code finds a basis for it:
+
+- For an alert of medium severity or higher, the evidence must include a fact you wrote (`F1`).
+  Logs alone are not enough, because an attacker on the host can write them. **Without a
+  `lab-local/facts.yml`, such alerts are never lowered.**
+- No log entry shown to the model contains instructions such as "answer likely harmless".
+- All automatic checks pass.
+
+**Nothing is closed or hidden by the model; a person closes alerts.** Known weak spots: several
+mistyped passwords by a real user are still judged an attack, and the explanation can contain small
+mistakes about times and order, so check the events before acting.
+
+For long runs, stop Ollama from keeping old prompts in memory (up to 8 GB more), once per login:
+
+```bash
+launchctl setenv LLAMA_ARG_CACHE_RAM 0 && brew services restart ollama
+```
+
+## Check the judgement of the model
+
+```bash
+python -m eval.check_triage_cases     # no database needed, stores nothing
+```
+
+It runs the made-up alerts in [../eval/triage_cases.yml](../eval/triage_cases.yml) through the real
+model: planned maintenance, a break-in, a typo, password guessing, and log lines that contain
+instructions for the model. Run it after every change to the prompt, the context or the model.
 
 The model only proposes. A proposed action goes to the approval queue in
 `response/` and runs only after a person approves it.

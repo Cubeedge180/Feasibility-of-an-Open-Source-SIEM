@@ -31,8 +31,9 @@ decides that, and its result goes into `docs/decisions/0001-storage-choice.md`.
 |---|---|---|
 | `rules`, `playbooks`, `playbook_steps` | Each deployed version of a rule/playbook, keyed by content SHA-256 and Git commit | Rules frozen at a tagged commit; alerts point to exact rule text |
 | `events` | Normalised events, fields in JSONB, `run_label` tags lab runs | F2 load, F4 benign run |
-| `alerts`, `alert_events` | Alert per rule version, with the events behind it | `created_at` is the MTTD end point (F5) |
+| `alerts`, `alert_events` | Alert per rule version, with the events behind it | `created_at` is the MTTD end point (F5); repeated failures of one user can join one alert (`group_key`, `occurrences`, migration 0007) |
 | `triage_outputs` | One row per LLM call: condition C1-C4, run number, wrong-playbook flag, model tag + digest, Ollama version, temperature, seed, prompt path + hash, exact input + hash, Git commit, raw and parsed output, validation result | RQ2 reproducibility; `created_at` is the MTTA end point (F5) |
+| `alert_queue` (view) | Open alerts with the latest live verdict and priority; a verdict can lower a priority, never close an alert | Live use |
 | `approvals` | Human decision on a proposed `response_action` | Section 5 |
 | `audit_log` | Every insert/update/delete on rules, playbooks, alerts, triage outputs, approvals, with actor | Section 5 "every decision is logged" |
 
