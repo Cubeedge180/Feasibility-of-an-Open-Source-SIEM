@@ -37,6 +37,7 @@ MODEL = "qwen3:8b"  # D20
 OLLAMA_URL = "http://127.0.0.1:11434"  # localhost only (D22)
 PROMPT = Path(__file__).resolve().parent / "prompts" / "triage_v2.txt"
 FACTS = Path(__file__).resolve().parent.parent / "lab-local" / "facts.yml"  # never in git
+FACTS_EXAMPLE = Path(__file__).resolve().parent / "facts.example.yml"
 MAX_FIELD = 1000  # characters per field of the alert's own event
 # The lab's own attack runner names techniques in its command lines, which would tell the model
 # the answer. Hidden from the context in the experiment only, never in live triage.
@@ -50,6 +51,9 @@ def load_facts(path: Path = FACTS) -> list[dict[str, str]]:
     facts = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("facts") or []
     if not isinstance(facts, list) or not all(isinstance(f, str) and f.strip() for f in facts):
         raise ValueError(f"{path}: `facts` must be a list of sentences")
+    examples = yaml.safe_load(FACTS_EXAMPLE.read_text(encoding="utf-8"))["facts"]
+    if left := [f for f in facts if f in examples]:
+        raise ValueError(f"{path} still has the example sentence {left[0]!r}; edit or remove it")
     return [{"ref": f"F{i}", "text": f.strip()} for i, f in enumerate(facts, start=1)]
 
 

@@ -5,8 +5,8 @@ from eval.check_triage_cases import build_alert, load_cases
 from eval.score_verdict import load_labels, score
 from tests.test_triage_run import _output
 from triage.context import sudo_result
-from triage.run import load_facts, load_playbook, user_content
-from triage.validate_output import check, schema_for
+from triage.run import FACTS_EXAMPLE, load_facts, load_playbook, user_content
+from triage.validate_output import check, schema_for, unsupported_names
 
 TP, FP = "likely_attack", "likely_harmless"
 
@@ -98,6 +98,24 @@ def test_verdict_on_a_high_alert_needs_a_fact_and_message_parts_can_be_cited():
     assert check({**answer, "cited_fields": ["ParentImage"]}, alert, []) != []
 
 
+def test_only_a_fact_about_the_acting_account_can_clear_an_alert():
+    """Real alerts 9-11 (2026-12-28): a fact about another account excused guessing."""
+    alert, _ = build_alert("1", load_cases()["sudo-guessing-by-a-new-account"])
+    assert FP not in schema_for(alert)["properties"]["assessment"]["enum"]
+    answer = {**_output("1", None), "assessment": FP, "cited_fields": [], "evidence": ["F1", "E1"]}
+    assert "verdict: likely_harmless without evidence" in check(answer, alert, [])
+
+    # Records stored before user.name was parsed name the account in the message only.
+    del alert["event"]["user.name"]
+    alert["organisation_facts"] = [{"ref": "F1", "text": "tempadm tests its password every day."}]
+    assert FP in schema_for(alert)["properties"]["assessment"]["enum"]
+
+
+def test_a_range_of_references_is_not_a_host_name():
+    assert unsupported_names("Events E12-E19 show it.", {}) == []
+    assert unsupported_names("It ran on WIN-LAB99.", {}) == ["WIN-LAB99"]
+
+
 def test_facts_file(tmp_path):
     path = tmp_path / "facts.yml"
     assert load_facts(path) == []
@@ -105,6 +123,9 @@ def test_facts_file(tmp_path):
     assert load_facts(path) == [{"ref": "F1", "text": "Patch night is Tuesday."}]
     path.write_text("facts: Patch night\n")
     with pytest.raises(ValueError, match="list of sentences"):
+        load_facts(path)
+    path.write_text(FACTS_EXAMPLE.read_text())
+    with pytest.raises(ValueError, match="example"):
         load_facts(path)
 
 

@@ -22,6 +22,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from normalize.linux import SUDO_USER
 from triage.normalise_text import FIELDS, flatten
 from triage.playbooks import Playbook, steps_by_id
 
@@ -56,7 +57,10 @@ NAMES = [
     re.compile(r"\bT\d{4}(?:\.\d{3})?\b"),
     re.compile(r"\bCVE-\d{4}-\d+\b", re.IGNORECASE),
     re.compile(r"\b[\w-]+\.(?:exe|dll|ps1|bat|vbs|sh|py)\b", re.IGNORECASE),
-    re.compile(r"\b(?!SHA|UTF|ISO|AES|RSA|CVE)[A-Z][A-Z0-9]*-[A-Z0-9]*\d[A-Z0-9]*\b"),  # host
+    # host, but not a range of references such as E12-E19
+    re.compile(
+        r"\b(?!SHA|UTF|ISO|AES|RSA|CVE|[EAF]\d+-[EAF]?\d+\b)[A-Z][A-Z0-9]*-[A-Z0-9]*\d[A-Z0-9]*\b"
+    ),
     re.compile(r"\b(?:user|account|host|process)(?: name| account)? ['\"]([^'\"\s]+)['\"]"),
     re.compile(r"([\w.-]+)\\[\w.$-]+"),  # domain of DOMAIN\\user
     re.compile(r"[\w.-]+\\([\w$-]+)"),  # user of DOMAIN\\user
@@ -82,11 +86,27 @@ def clearing_refs(alert: dict[str, Any]) -> list[str]:
     """The references that can support "likely harmless".
 
     An attacker on the host decides what its logs say, so from medium severity up only a fact
-    about the organisation counts. For a low alert any evidence does: its priority cannot drop.
+    about the organisation counts, and only one that names the acting account: qwen3:8b excused
+    real password guessing with a fact about somebody else (D25). For a low alert any evidence
+    does: its priority cannot drop.
     """
     if alert.get("severity") in ("low", "informational"):
         return evidence_refs(alert)
-    return [fact["ref"] for fact in alert.get("organisation_facts", [])]
+    account = _acting_account(alert["event"])
+    if account is None:
+        return []
+    named = re.compile(rf"(?<![\w.-]){re.escape(account)}(?![\w-])", re.IGNORECASE)
+    return [f["ref"] for f in alert.get("organisation_facts", []) if named.search(f["text"])]
+
+
+def _acting_account(event: dict[str, Any]) -> str | None:
+    """Who did it, without the domain; the target of the action never counts."""
+    for field in ("SubjectUserName", "User", "user.name"):
+        if event.get(field) not in (None, "", "-"):
+            return str(event[field]).rsplit("\\", 1)[-1]
+    if event.get("program") == "sudo" and (m := SUDO_USER.match(str(event.get("message", "")))):
+        return m["user"]  # stored before user.name was parsed
+    return None
 
 
 def instruction_warning(alert: dict[str, Any]) -> str | None:

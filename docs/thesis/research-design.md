@@ -223,7 +223,7 @@ over-reliance).
   out, but a decisive event can be among it.
 - Removing the test runner from the context takes away a clue a real analyst would also have in
   this lab; it does not make the simulated attacks look like real ones.
-- The prompt was tuned on 14 made-up alerts (`eval/triage_cases.yml`) written by the author, so
+- The prompt was tuned on 15 made-up alerts (`eval/triage_cases.yml`) written by the author, so
   passing them says little about unseen alerts. They are not part of the alert set.
 - Novelty is provisional: Uzodinma (2026) is close prior work.
 - Thresholds are the author's choice (supervisor delegated, D13); F3-F5 still need a published source or are marked as the author's choice.

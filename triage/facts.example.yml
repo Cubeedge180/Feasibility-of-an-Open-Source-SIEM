@@ -3,6 +3,9 @@
 #
 # - The model sees them as hints F1, F2, ... Attackers also use admin accounts and maintenance
 #   hours, so a fact alone never closes an alert.
+# - From medium severity up, a fact can only support "likely harmless" if it names the account
+#   that acted, so write the account name exactly as it appears in the logs.
+# - Triage refuses to start while one of the example sentences below is still in your file.
 # - They are part of the saved model input, so eval/results/ will contain them. No passwords,
 #   no IP addresses.
 # - For the experiment, write them before the first test run and do not change them afterwards.

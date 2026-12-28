@@ -8,6 +8,9 @@ No measured results exist yet; entries describe code, documents and lab setup on
 
 ## Unreleased (open pull requests)
 
+- **Missed attacks in the first live run** (this PR, D25): three real password-guessing alerts were
+  judged harmless because the model cited a fact about another account. Only a fact that names the
+  acting account counts now, and unedited example facts are refused.
 - **Triage for real use** (this PR, D24): the model sees related events from the same host and
   organisation facts; "likely harmless" needs evidence and only lowers the priority; names
   and addresses in the explanation are checked; repeated sudo failures form one alert (migration

@@ -318,9 +318,9 @@
     "semantic_hash": "0e3774ed2be534c1f0787b88e4846d28"
   },
   "tests/test_validate_output.py": {
-    "mtime": 1798161765.8580608,
-    "seen": 1798167342.3371246,
-    "ast_hash": "0ee68ac2c52515fdb455964dd576a677",
+    "mtime": 1798486053.120968,
+    "seen": 1798486667.3771732,
+    "ast_hash": "283051a6f40e7cbcbd629fb5ede804cb",
     "semantic_hash": ""
   },
   "triage/__init__.py": {
@@ -354,9 +354,9 @@
     "semantic_hash": "5b51aa3fc1653eee6c718db3214f4a3d"
   },
   "triage/validate_output.py": {
-    "mtime": 1798165703.408888,
-    "seen": 1798167342.337137,
-    "ast_hash": "e699ab087399fb124856ccccd643eaf7",
+    "mtime": 1798486027.9689672,
+    "seen": 1798486667.3771863,
+    "ast_hash": "9046316a7da61d3588e277ebbb47924f",
     "semantic_hash": ""
   },
   ".claude/skills/code-review/SKILL.md": {
@@ -510,9 +510,9 @@
     "semantic_hash": "f818507a7be430da0bbc9d622c789f90"
   },
   "CHANGELOG.md": {
-    "mtime": 1798167636.9964247,
-    "seen": 1798167638.897733,
-    "ast_hash": "1695441c76da0e0e2633e197b1447045",
+    "mtime": 1798486027.1631768,
+    "seen": 1798486667.377221,
+    "ast_hash": "46ad291ce2da56c90ff16eb763f64738",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -624,9 +624,9 @@
     "semantic_hash": "00bf1740ce80740e355debd7287e4a53"
   },
   "docs/thesis/decision-log.md": {
-    "mtime": 1798165272.1728656,
-    "seen": 1798167342.3371925,
-    "ast_hash": "63e526c37340b47735609c79b212d4b8",
+    "mtime": 1798486027.162216,
+    "seen": 1798486667.3772457,
+    "ast_hash": "0e0594c4e4c74a8258f47d6722877eaf",
     "semantic_hash": ""
   },
   "docs/thesis/defendability-review.md": {
@@ -636,9 +636,9 @@
     "semantic_hash": "3911417d3d469207b4b16d2a202d5626"
   },
   "docs/thesis/research-design.md": {
-    "mtime": 1798165703.4064772,
-    "seen": 1798167342.3371947,
-    "ast_hash": "4fff8073dc70feec6c8386d4419d123e",
+    "mtime": 1798486027.1626883,
+    "seen": 1798486667.3772483,
+    "ast_hash": "25eee0bbe744d1f7559e5ba3b3b206a2",
     "semantic_hash": ""
   },
   "eval/README.md": {
@@ -708,9 +708,9 @@
     "semantic_hash": "9e150ecf3d7f8e4bc00932d7510b6540"
   },
   "triage/README.md": {
-    "mtime": 1798165272.167757,
-    "seen": 1798167342.3372178,
-    "ast_hash": "3d82a7e8ca56295e52ebb78c68dba8b6",
+    "mtime": 1798486027.1618533,
+    "seen": 1798486667.377271,
+    "ast_hash": "d03fdf94bf86a9a3ccde656bb27e3380",
     "semantic_hash": ""
   },
   "ui/README.md": {
@@ -888,15 +888,15 @@
     "semantic_hash": ""
   },
   "tests/test_triage_run.py": {
-    "mtime": 1798160151.9297101,
-    "seen": 1798167342.3371227,
-    "ast_hash": "056656c29de9c3d22f56f3093a16982b",
+    "mtime": 1798486052.7391176,
+    "seen": 1798486667.3771703,
+    "ast_hash": "8be1866208a889f7b931bc310d296286",
     "semantic_hash": ""
   },
   "triage/run.py": {
-    "mtime": 1798164107.5915637,
-    "seen": 1798167342.3371356,
-    "ast_hash": "3ed19837b15c1dc47ddc8e45d319e877",
+    "mtime": 1798486027.161314,
+    "seen": 1798486667.377185,
+    "ast_hash": "a5d462c8306fb4fcf847287c97b11e46",
     "semantic_hash": ""
   },
   "triage/prompts/triage_v1.txt": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "eval/triage_cases.yml": {
-    "mtime": 1798161765.8442442,
-    "seen": 1798167342.3370724,
-    "ast_hash": "ef797b2b8a9ce369f6fe310b57dc0bac",
+    "mtime": 1798486023.3428514,
+    "seen": 1798486667.377107,
+    "ast_hash": "6999a4cbb3e7425810fc54f5d0113fe6",
     "semantic_hash": ""
   },
   "tests/test_triage_context.py": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "tests/test_verdict_and_cases.py": {
-    "mtime": 1798164726.2130055,
-    "seen": 1798167342.3371255,
-    "ast_hash": "21c9e128526cd0072369da560865f502",
+    "mtime": 1798486045.3455517,
+    "seen": 1798486667.3771746,
+    "ast_hash": "1487a8e6084e26ec0572bcde38c384ff",
     "semantic_hash": ""
   },
   "triage/context.py": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "triage/facts.example.yml": {
-    "mtime": 1798156184.9315312,
-    "seen": 1798156434.1264858,
-    "ast_hash": "38e164134799cfc8387e0916b975c676",
+    "mtime": 1798486027.1615126,
+    "seen": 1798486667.3771784,
+    "ast_hash": "8dd88b2f7591d4f0634fdc6a6e657cba",
     "semantic_hash": ""
   },
   "triage/watch.py": {
